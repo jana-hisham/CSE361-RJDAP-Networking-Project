@@ -1,16 +1,230 @@
-"""Fake worker: logs one EXEC per task it 'owns' (same rule as the stub server)."""
-import argparse, os, sys, time
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+
+import socket
+import argparse
+import time
+import threading
+
+from protocol import Packet, MessageType, encode_packet, decode_packet
 from eventlog import EventLog
 
-p = argparse.ArgumentParser()
-p.add_argument("--id", type=int, required=True); p.add_argument("--server")
-p.add_argument("--tasks", type=int, default=1000); p.add_argument("--log-dir", required=True)
-a = p.parse_args()
-log = EventLog(f"{a.log_dir}/worker{a.id}_events.csv")
-log.log("WORKER_START", worker_id=a.id)
-for t in range(1, a.tasks + 1):
-    if (t % 4) + 1 == a.id:
-        log.log("EXEC", t, a.id, 1, "1.5")
-time.sleep(0.5)
-log.log("WORKER_EXIT", worker_id=a.id)
+
+# Calculate the assigned task
+def execute_task(start, end):
+    result = 0
+
+    for number in range(start, end):
+        result = (result * 31 + number) % 1000000007
+
+    return result
+
+
+# Encode, send, and log packets
+def send_packet(worker_socket, server_address, packet):
+    message = encode_packet(packet)
+    worker_socket.sendto(message, server_address)
+
+    log.tx(
+        packet.kind.name,
+        len(message),
+        packet.task_id,
+        packet.worker_id,
+        packet.attempt
+    )
+
+
+# Send a heartbeat
+def send_heartbeat(worker_socket, server_address, worker_id):
+    packet = Packet(
+        kind=MessageType.HEARTBEAT,
+        worker_id=worker_id
+    )
+
+    send_packet(worker_socket, server_address, packet)
+    print(f"Worker {worker_id}: Heartbeat sent!")
+
+
+# Run heartbeats separately from task processing
+def heartbeat_loop():
+    while not stop_heartbeat.wait(heartbeat_interval):
+        try:
+            send_heartbeat(worker_socket, server_address, worker_id)
+        except OSError as error:
+            print("Heartbeat error:", error)
+            break
+
+
+# Terminal arguments
+parser = argparse.ArgumentParser()
+parser.add_argument("--id", type=int, required=True)
+parser.add_argument("--server", default="127.0.0.1:9000")
+parser.add_argument("--tasks", type=int, default=1000)
+parser.add_argument("--log-dir", default="results/worker_test")
+args = parser.parse_args()
+
+worker_id = args.id
+server_ip, server_port = args.server.split(":")
+server_address = (server_ip, int(server_port))
+
+
+# Logger
+log = EventLog(f"{args.log_dir}/worker{worker_id}_events.csv")
+log.log("WORKER_START", worker_id=worker_id)
+
+
+# UDP socket
+worker_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+worker_socket.settimeout(0.1)
+
+print(f"Worker {worker_id} started!")
+print(f"Server address: {args.server}")
+
+
+# Register with the server
+join_packet = Packet(kind=MessageType.WORKER_JOIN)
+send_packet(worker_socket, server_address, join_packet)
+
+print("WORKER_JOIN sent!")
+
+joined = False
+last_join = time.monotonic()
+
+heartbeat_interval = 2
+retry_interval = 0.5
+
+pending_results = {}
+completed_calculations = {}
+
+
+# Heartbeat thread (prepared, not started yet)
+stop_heartbeat = threading.Event()
+heartbeat_thread = threading.Thread(target=heartbeat_loop)
+
+
+try:
+    while True:
+        now = time.monotonic()
+
+        # Retry registration
+        if not joined and now - last_join >= retry_interval:
+            send_packet(worker_socket, server_address, join_packet)
+            last_join = now
+
+        # Retry results waiting for ACK
+        for key, (packet, sent_at) in list(pending_results.items()):
+            if now - sent_at >= retry_interval:
+                send_packet(worker_socket, server_address, packet)
+                pending_results[key] = (packet, now)
+                print(f"Retrying result for Task {key[0]}")
+
+        # Receive a UDP packet
+        try:
+            data, address = worker_socket.recvfrom(512)
+        except socket.timeout:
+            continue
+
+        if address != server_address:
+            continue
+
+        # Decode and log
+        try:
+            packet = decode_packet(data)
+
+            log.rx(
+                packet.kind.name,
+                len(data),
+                packet.task_id,
+                packet.worker_id,
+                packet.attempt
+            )
+
+        except ValueError as error:
+            print("Invalid packet:", error)
+            log.log("INVALID_PACKET", info=str(error))
+            continue
+
+        # Server accepts registration
+        if packet.kind == MessageType.JOIN_ACCEPT:
+            if packet.worker_id != worker_id:
+                continue
+
+            if not joined:
+                joined = True
+                print("Joined server successfully!")
+                log.log("WORKER_JOINED", worker_id=worker_id)
+
+                # Start heartbeat thread once
+                heartbeat_thread.start()
+
+        # Receive and execute task
+        elif packet.kind == MessageType.TASK_DISPATCH and joined:
+            if packet.worker_id != worker_id:
+                continue
+
+            key = (packet.task_id, packet.attempt)
+
+            if key in completed_calculations:
+                result = completed_calculations[key]
+            else:
+                start, end = packet.values
+                result = execute_task(start, end)
+                completed_calculations[key] = result
+
+                log.log(
+                    "EXEC",
+                    packet.task_id,
+                    worker_id,
+                    packet.attempt,
+                    str(result)
+                )
+
+            print(f"Task {packet.task_id} result: {result}")
+
+            # Send the calculated result
+            result_packet = Packet(
+                kind=MessageType.TASK_RESULT,
+                task_id=packet.task_id,
+                worker_id=worker_id,
+                attempt=packet.attempt,
+                values=(result,)
+            )
+
+            send_packet(worker_socket, server_address, result_packet)
+            pending_results[key] = (result_packet, time.monotonic())
+
+        # Receive acknowledgment
+        elif packet.kind == MessageType.ACK_RESULT and joined:
+            if packet.worker_id != worker_id:
+                continue
+
+            key = (packet.task_id, packet.attempt)
+
+            if key in pending_results:
+                del pending_results[key]
+
+                print(f"Task {packet.task_id} acknowledged!")
+
+                log.log(
+                    "RESULT_ACKED",
+                    packet.task_id,
+                    worker_id,
+                    packet.attempt
+                )
+
+
+except KeyboardInterrupt:
+    print("Worker stopped.")
+
+except ConnectionResetError:
+    print("Server connection error.")
+
+finally:
+    # Stop the heartbeat thread
+    stop_heartbeat.set()
+
+    if heartbeat_thread.is_alive():
+        heartbeat_thread.join()
+
+    log.log("WORKER_EXIT", worker_id=worker_id)
+    worker_socket.close()
+    log.close()
+
