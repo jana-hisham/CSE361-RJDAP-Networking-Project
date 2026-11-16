@@ -33,6 +33,19 @@ manager.requeue_worker(worker_id)
 # For metrics:
 print(manager.stats())
 ```
+## === BASELINE TEST (logging + automation) ===
+
+Setup:      pip install -r requirements.txt
+Run:        python scripts/run_baseline.py --run 1              (Linux / Windows)
+With pcap:  sudo python scripts/run_baseline.py --run 1 --pcap  (Linux)
+            Windows: capture with Wireshark, filter udp.port==9000
+Re-analyze: python src/analyze.py results/baseline/run1
+Output:     results/baseline/run1/{server_events.csv, worker*_events.csv,
+            metrics.txt, capture.pcap};  results/summary.csv (one row per run)
+Expected:   tasks_completed: 1000, tasks_counted_more_than_once: 0,
+            duplicate_executions: 0, reassigned_task_count: 0, VERDICT: PASS
+Logging:    every process writes its own CSV via src/eventlog.py
+            (events + PKT_TX/PKT_RX packet records).
 
 ## Contract and notes
 

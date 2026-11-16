@@ -1,4 +1,4 @@
-from task_manager import TaskManager
+from src.task_manager import TaskManager
 
 # Standalone demo: simulated workers, no UDP yet.
 manager = TaskManager(count=1000, timeout_ms=200)
