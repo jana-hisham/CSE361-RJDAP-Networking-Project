@@ -2,7 +2,7 @@
 """analyze.py - turns one run directory into metrics + PASS/FAIL (Part 5).
 usage: python src/analyze.py results/baseline/run1 [--expected 1000] [--scenario baseline --run 1]
 """
-import argparse, csv, glob, os, re, sys
+import argparse, csv, glob, os, sys
 import pandas as pd
 
 
@@ -23,15 +23,25 @@ def analyze(d, expected_tasks=1000):
     # worker side: duplicate executions + idle time
     idle, execs = {}, []
     for f in sorted(glob.glob(os.path.join(d, "worker*_events.csv"))):
-        wid = int(re.search(r"worker(\d+)_events", f).group(1))
         w = pd.read_csv(f)
         if w.empty:
             continue
         e = w[w.event == "EXEC"]
         execs.append(e)
+        joined = w[w.event == "WORKER_JOINED"].worker_id.dropna()
+        ids = w.worker_id.dropna()
+        ids = ids[ids > 0]
+        if joined.empty and ids.empty:
+            continue  # This process never registered with the server.
+        wid = int(joined.iloc[-1] if not joined.empty else ids.iloc[-1])
         life = w.ts.max() - w.ts.min()
-        busy = pd.to_numeric(e["info"], errors="coerce").sum() / 1000.0
-        idle[wid] = float(round((life - busy) * 1000, 1))
+        durations = w[w.event == "EXEC_DURATION_MS"]
+        # Older logs contain results, not execution durations: idle time is unknown.
+        if len(durations) != len(e):
+            idle[wid] = None
+        else:
+            busy_ms = pd.to_numeric(durations["info"], errors="raise").sum()
+            idle[wid] = float(round(max(0, life * 1000 - busy_ms), 1))
     m["worker_idle_time_ms"] = idle
     if execs:
         ex = pd.concat(execs).groupby("task_id").size()
