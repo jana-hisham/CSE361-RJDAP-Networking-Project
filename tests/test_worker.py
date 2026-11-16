@@ -3,6 +3,7 @@
 Run:  python -m unittest -v tests/test_worker.py      (needs PYTHONPATH=src)
 """
 import csv
+from pathlib import Path
 import os
 import socket
 import subprocess
@@ -54,7 +55,7 @@ class WorkerTests(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.srv = FakeServer()
         self.proc = subprocess.Popen(
-            [sys.executable, os.path.join(ROOT, "src", "worker.py"), "--id", "7",
+            [sys.executable, os.path.join(ROOT, "src", "worker.py"),
              "--server", f"127.0.0.1:{self.srv.port}", "--log-dir", self.dir],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT)
 
@@ -87,7 +88,7 @@ class WorkerTests(unittest.TestCase):
                              "worker accepted a JOIN_ACCEPT from a stranger")
 
     def test_worker_adopts_server_assigned_id(self):
-        self.join(assigned=3)                       # --id was 7
+        self.join(assigned=3)
         self.srv.send(Packet(M.TASK_DISPATCH, 5, 3, 1, (10, 20)))
         result = self.srv.recv(M.TASK_RESULT)
         self.assertIsNotNone(result, "no result: worker did not adopt the assigned id")
@@ -122,7 +123,7 @@ class WorkerTests(unittest.TestCase):
         time.sleep(0.3)
         self.proc.terminate()
         self.proc.wait(timeout=5)
-        with open(os.path.join(self.dir, "worker7_events.csv")) as f:
+        with open(next(Path(self.dir).glob("worker*_events.csv"))) as f:
             execs = [r for r in csv.DictReader(f) if r["event"] == "EXEC"]
         self.assertEqual(len(execs), 1)
 
@@ -145,7 +146,7 @@ class WorkerTests(unittest.TestCase):
         self.srv.recv(M.TASK_RESULT)
         self.srv.send(Packet(M.ACK_RESULT, 5, 3, 1))
         time.sleep(0.3)
-        with open(os.path.join(self.dir, "worker7_events.csv")) as f:
+        with open(next(Path(self.dir).glob("worker*_events.csv"))) as f:
             events = {r["event"] for r in csv.DictReader(f)}
         self.assertTrue({"WORKER_START", "WORKER_JOINED", "EXEC", "RESULT_ACKED", "PKT_TX", "PKT_RX"} <= events)
 

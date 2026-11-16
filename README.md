@@ -1,11 +1,62 @@
 # CSE361-RJDAP-Networking-Project
-# Task 4: Task Generation, Queue and Completion Tracking
+
+## Worker Implementation
+The worker is responsible for receiving and executing tasks assigned by the server using the RJDAP protocol over UDP.
+
+### Main functionality
+- Registers with the server using `WORKER_JOIN` and receives an assigned ID through `JOIN_ACCEPT`.
+- Receives `TASK_DISPATCH` messages and performs a range-based hash calculation.
+- Returns the calculated result using `TASK_RESULT`.
+- Waits for `ACK_RESULT` and retransmits unacknowledged results.
+- Sends periodic `HEARTBEAT` messages using a separate thread.
+- Records packet transmission, reception, and task execution events in CSV log files.
+
+### Run a worker
+
+```bash
+python src/worker.py
+```
+
+The default server address is `127.0.0.1:9000`. Use `--server IP:PORT` to specify a different server address.
+
+Multiple worker instances can be launched independently to connect to the same server.
+
+## Automated baseline
+
+Install dependencies with `python -m pip install -r requirements.txt`, then run:
+
+```bash
+python scripts/run_baseline.py --run 2 --tasks 1000
+```
+
+Choose a new run number each time; existing run directories are preserved. The runner
+starts a server and four workers, waits for all four to register, stops the processes
+after completion, and writes logs and `metrics.txt` under `results/baseline/run2`.
+Workers receive their IDs from the server and write UUID-named CSV logs. The analyzer
+reads IDs from those logs and uses separate execution-duration events for idle time.
+Idle time is reported as `None` for older logs without durations. A scenario name
+only changes the output label; it does not apply network impairments. Optional
+`--pcap` requires tcpdump and capture permissions (the capture uses interface `lo`).
+
+### Baseline Test Results
+
+- Workers registered: 4
+- Tasks completed: 1,000 / 1,000
+- Duplicate executions: 0
+- Reassigned tasks: 0
+- Analyzer verdict: PASS
+
+Results saved in `results/baseline/run2/`.
+
+
+
+## Task 4: Task Generation, Queue and Completion Tracking
 
 Python 3.10+; standard library only; Windows and Linux.
 
 ```bash
-python demo.py
-python -m unittest -v test_task_manager.py
+python scripts/demo_task_manager.py
+python -m unittest discover -s tests -p test_task_manager.py -v
 ```
 
 ## Integration with UDP server 
@@ -36,7 +87,7 @@ print(manager.stats())
 
 ## Contract and notes
 
-- Task IDs are 1..1000; task payload is `[start, end)`; example computation is sum(range(start, end)). Coordinate the operation and numeric result encoding with teammates 1 and 3.
+- Task IDs are 1..1000. Each task contains a range `[start, end)`. The worker performs a deterministic range-based hash calculation.
 - `assign()` returns a dict or None. `complete()` returns `accepted`, `duplicate`, `stale`, or `unknown`.
 - Only `accepted` changes completion state. Repeated results for completed tasks are `duplicate`.
 - `attempt` increases on reassignment, so results from old assignments are `stale` until the task is completed.
@@ -44,4 +95,4 @@ print(manager.stats())
 - This module guarantees at-most-once **result accounting**, not physical exactly-once execution. A worker can execute before its response is lost, then a second worker may execute after timeout.
 - Timeout is a demonstration default, not a tuned performance guarantee. In a high-delay test, raise it or calculate from measured RTT.
 - Server owns worker availability, UDP sockets, packet checksum/fragmentation, and packet logs. No UDP messages are sent by this module alone.
-- Phase 1 full-team submission also needs proposal, Mini-RFC draft, UDP INIT/DATA exchange, baseline automation, README with demo-video link, and logs.
+- Phase 1 submission includes the proposal, Mini-RFC draft, working UDP server-worker demonstration, automated baseline test, logs, and demo video link.

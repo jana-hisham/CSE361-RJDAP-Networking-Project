@@ -2,6 +2,7 @@ import socket
 import argparse
 import time
 import threading
+import uuid
 
 from protocol import Packet, MessageType, encode_packet, decode_packet
 from eventlog import EventLog
@@ -54,19 +55,20 @@ def heartbeat_loop():
 
 # Terminal arguments
 parser = argparse.ArgumentParser()
-parser.add_argument("--id", type=int, required=True)
 parser.add_argument("--server", default="127.0.0.1:9000")
 parser.add_argument("--tasks", type=int, default=1000)
 parser.add_argument("--log-dir", default="results/worker_test")
 args = parser.parse_args()
 
-worker_id = args.id
+worker_id = 0
 server_ip, server_port = args.server.split(":")
-server_address = (server_ip, int(server_port))
+server_address = (socket.gethostbyname(server_ip), int(server_port))
 
 
 # Logger
-log = EventLog(f"{args.log_dir}/worker{worker_id}_events.csv")
+log = EventLog(
+    f"{args.log_dir}/worker_{uuid.uuid4().hex[:8]}_events.csv"
+)
 log.log("WORKER_START", worker_id=worker_id)
 
 
@@ -163,8 +165,12 @@ try:
                 result = completed_calculations[key]
             else:
                 start, end = packet.values
+                execution_started = time.perf_counter()
                 result = execute_task(start, end)
+                duration_ms = (time.perf_counter() - execution_started) * 1000
                 completed_calculations[key] = result
+                log.log("EXEC_DURATION_MS", packet.task_id, worker_id,
+                        packet.attempt, f"{duration_ms:.6f}")
 
                 log.log(
                     "EXEC",
@@ -212,7 +218,7 @@ except KeyboardInterrupt:
     print("Worker stopped.")
 
 except ConnectionResetError:
-    print("Server connection error.")
+    print("Server is no longer available. Worker stopping.")
 
 finally:
     # Stop the heartbeat thread

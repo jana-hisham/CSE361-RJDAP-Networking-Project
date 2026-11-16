@@ -34,7 +34,7 @@ class ScenarioCase(unittest.TestCase):
         thread = threading.Thread(target=self.srv.serve, daemon=True)
         thread.start()
         self.procs = [subprocess.Popen(
-            [sys.executable, os.path.join(ROOT, "src", "worker.py"), "--id", str(i),
+            [sys.executable, os.path.join(ROOT, "src", "worker.py"),
              "--server", f"127.0.0.1:{port}", "--log-dir", self.dir],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT) for i in range(1, 5)]
         t0 = time.monotonic()

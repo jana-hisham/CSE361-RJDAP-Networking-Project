@@ -258,7 +258,7 @@ class IntegrationWithRealWorkers(ServerTestCase):
     def test_four_workers_complete_all_tasks_exactly_once(self):
         self.start(tasks=60, linger_s=0.3, min_workers=4)
         procs = [subprocess.Popen(
-            [sys.executable, os.path.join(ROOT, "src", "worker.py"), "--id", str(i),
+            [sys.executable, os.path.join(ROOT, "src", "worker.py"),
              "--server", f"127.0.0.1:{self.srv.port}", "--log-dir", self.dir],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT) for i in range(1, 5)]
         try:
