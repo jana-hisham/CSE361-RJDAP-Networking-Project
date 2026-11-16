@@ -1,4 +1,3 @@
-
 import socket
 import argparse
 import time
@@ -144,10 +143,8 @@ try:
 
         # Server accepts registration
         if packet.kind == MessageType.JOIN_ACCEPT:
-            if packet.worker_id != worker_id:
-                continue
-
             if not joined:
+                worker_id = packet.worker_id  # JOIN carries no id: adopt the one the server assigns
                 joined = True
                 print("Joined server successfully!")
                 log.log("WORKER_JOINED", worker_id=worker_id)
@@ -227,4 +224,3 @@ finally:
     log.log("WORKER_EXIT", worker_id=worker_id)
     worker_socket.close()
     log.close()
-
