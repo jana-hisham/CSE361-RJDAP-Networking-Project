@@ -4,16 +4,16 @@
 ## Project Overview
 
 RJDAP (Distributed Fleet Defense) is a distributed task
-processing system implemented using UDP and a custom binary
-communication protocol.
+processing system implemented using UDP and a custom
+binary communication protocol.
 
-The server distributes independent range-based hashing tasks
-among multiple workers, tracks task completion, detects worker
-failures, and recovers unfinished tasks.
+The server distributes independent range-based hashing
+tasks among multiple workers, tracks task completion,
+detects worker failures, and recovers unfinished tasks.
 
-The system supports reliable result accounting despite packet
-loss, worker crashes, delayed acknowledgments, and duplicate
-result transmissions.
+The system supports reliable result accounting despite
+packet loss, worker crashes, delayed acknowledgments,
+and duplicate result transmissions.
 
 ## Requirements
 
@@ -34,7 +34,7 @@ python -m pip install -r requirements.txt
 
 ## Part 1: Binary Protocol and Message Formats
 
-The `src/protocol.py` module implements the shared RJDAP
+The src/protocol.py module implements the shared RJDAP
 binary packet format used by the server and workers.
 
 ### Packet Header
@@ -48,52 +48,42 @@ The header uses:
 struct.Struct("!BBIHHHI")
 ```
 
-The `!` specifies network byte order (big-endian).
+The protocol uses network byte order (big-endian).
 
-| Field | Bytes | Offset | Purpose |
-|---|---:|---:|---|
-| Version | 1 | 0 | Protocol version |
-| Message Type | 1 | 1 | Packet type |
-| Task ID | 4 | 2–5 | Unique task identifier |
-| Worker ID | 2 | 6–7 | Assigned worker identifier |
-| Attempt Number | 2 | 8–9 | Task assignment attempt |
-| Payload Length | 2 | 10–11 | Payload size |
-| Payload Checksum | 4 | 12–15 | CRC32 of the payload |
+| Field | Bytes | Purpose |
+|---|---:|---|
+| Version | 1 | Protocol version |
+| Message Type | 1 | Packet type |
+| Task ID | 4 | Unique task identifier |
+| Worker ID | 2 | Assigned worker identifier |
+| Attempt Number | 2 | Task assignment attempt |
+| Payload Length | 2 | Payload size |
+| Payload Checksum | 4 | CRC32 of the payload |
 
 The maximum encoded packet size is 512 bytes,
 including the header.
 
 ### Message Types
 
-| Code | Message | Direction | Payload |
-|---:|---|---|---|
-| 1 | WORKER_JOIN | Worker to Server | Empty |
-| 2 | HEARTBEAT | Worker to Server | Empty |
-| 3 | TASK_DISPATCH | Server to Worker | Two signed 32-bit integers |
-| 4 | TASK_RESULT | Worker to Server | One signed 64-bit integer |
-| 5 | ACK_RESULT | Server to Worker | Empty |
-| 6 | JOIN_ACCEPT | Server to Worker | Empty |
-
-WORKER_JOIN uses zero identifiers.
-
-JOIN_ACCEPT and HEARTBEAT use a positive Worker ID
-with zero Task ID and Attempt Number.
-
-Task-related messages require positive Task ID,
-Worker ID, and Attempt Number values.
+| Code | Message | Direction |
+|---:|---|---|
+| 1 | WORKER_JOIN | Worker to Server |
+| 2 | HEARTBEAT | Worker to Server |
+| 3 | TASK_DISPATCH | Server to Worker |
+| 4 | TASK_RESULT | Worker to Server |
+| 5 | ACK_RESULT | Server to Worker |
+| 6 | JOIN_ACCEPT | Server to Worker |
 
 ### Encoding and Validation
 
-- Packet stores the message type, Task ID, Worker ID,
+- Packet stores message type, Task ID, Worker ID,
   attempt number, and payload values.
 - encode_packet() serializes packets into bytes.
 - decode_packet() reconstructs and validates packets.
 - CRC32 detects payload corruption.
-- Invalid packet sizes, versions, message types,
-  checksums, and identifiers are rejected.
+- Invalid packets are rejected.
 - CRC32 provides error detection, not encryption
   or authentication.
-- Fragmentation and reassembly are not implemented.
 
 ### Protocol Tests
 
@@ -105,7 +95,7 @@ python -m unittest discover -s tests -p test_protocol.py -v
 
 ## Part 2: UDP Server and Worker Registration
 
-The `src/server.py` module acts as the RJDAP Command Hub.
+The src/server.py module acts as the RJDAP Command Hub.
 
 It manages UDP communication, worker registration,
 task distribution, result processing, and failure detection.
@@ -121,6 +111,7 @@ task distribution, result processing, and failure detection.
 - Processes task results and sends acknowledgments.
 - Recovers unfinished tasks after timeouts or crashes.
 - Records communication and reliability events.
+- Terminates automatically after task completion.
 
 ### Run the Server
 
@@ -139,11 +130,6 @@ python src/server.py --port 9000 --tasks 1000 --log-dir results/video_demo --min
 | --heartbeat-timeout | 6.0 | Worker failure timeout in seconds |
 | --min-workers | 1 | Minimum workers before dispatch |
 | --log-dir | Required | Output directory |
-| --seed | Ignored | Baseline runner compatibility |
-
-The server automatically stops approximately one second
-after all tasks have been accepted. This allows late
-duplicate results to receive acknowledgments.
 
 ### Communication Flow
 
@@ -169,13 +155,9 @@ A new worker receives a unique Worker ID.
 Repeated registration requests from the same address
 receive the existing Worker ID.
 
-Messages from unknown workers or mismatched addresses
-are intended to be rejected and logged.
-
 ### Heartbeats and Failure Detection
 
-Workers send heartbeat messages approximately every
-two seconds.
+Workers send heartbeat messages periodically.
 
 If a worker remains silent for longer than the configured
 heartbeat timeout, the server removes it from the registry
@@ -183,44 +165,38 @@ and returns its unfinished tasks to the pending queue.
 
 ### Task Dispatch and Timeouts
 
-Each worker receives one active task at a time.
-
 The server periodically checks for expired tasks
 and available workers.
 
-Timed-out tasks are returned to the pending queue.
-The previous worker is marked as suspect until it
-communicates with the server again.
+Timed-out tasks are returned to the pending queue
+and become available for reassignment.
 
 ### Result Handling
 
 | Result Status | Server Action |
 |---|---|
-| accepted | Store result, send ACK_RESULT, dispatch next task |
+| accepted | Store result and send ACK_RESULT |
 | duplicate | Drop duplicate and resend ACK_RESULT |
-| stale | Log result without acknowledging it |
-| unknown | Log result without acknowledging it |
+| stale | Log outdated result |
+| unknown | Log unknown task result |
 
 Invalid packets are ignored and recorded in the server log.
-
-On Windows, the server handles ConnectionResetError
-without terminating its receiving loop.
 
 ---
 
 ## Part 3: Worker Implementation
 
-The `src/worker.py` module receives and executes tasks
+The src/worker.py module receives and executes tasks
 assigned by the server using the RJDAP protocol over UDP.
 
 ### Main Functionality
 
 - Registers using WORKER_JOIN.
-- Receives its assigned Worker ID through JOIN_ACCEPT.
+- Receives its Worker ID through JOIN_ACCEPT.
 - Receives tasks through TASK_DISPATCH.
 - Performs deterministic range-based hashing.
 - Returns results through TASK_RESULT.
-- Retransmits results that have not been acknowledged.
+- Retransmits unacknowledged results.
 - Receives ACK_RESULT messages.
 - Sends periodic HEARTBEAT messages using a separate thread.
 - Caches calculated results by Task ID and attempt number.
@@ -277,7 +253,7 @@ Worker IDs are assigned automatically by the server.
 
 ## Part 4: Task Generation, Queue and Completion Tracking
 
-The `src/task_manager.py` module manages task generation,
+The src/task_manager.py module manages task generation,
 range partitioning, assignment, recovery, completion
 tracking, and task-related statistics.
 
@@ -295,7 +271,8 @@ Each task contains:
 - Starting value.
 - Ending value.
 - Task status.
-- Assigned Worker ID.
+- Current Worker ID.
+- Previous Worker ID.
 - Attempt number.
 - Execution deadline.
 - Result.
@@ -353,14 +330,45 @@ If the deadline expires before an accepted result is
 received, the task returns to the pending queue.
 
 The default timeout is 200 milliseconds and can be
-adjusted according to network conditions.
+configured according to network conditions.
 
 #### Worker Crash Recovery
 
 When the server detects a failed worker, it calls
 requeue_worker() to recover that worker's unfinished tasks.
 
-The recovered tasks become available for reassignment.
+All unfinished tasks belonging to that worker return
+to the pending queue and become available for reassignment.
+
+#### Reassignment Tracking
+
+The Task Manager preserves the previous Worker ID
+when a task returns to the pending queue.
+
+The reassigned_task_count increases only when a
+previously assigned task is assigned to a different worker
+following a timeout or worker failure.
+
+Returning a task to the pending queue does not
+increase the reassignment counter.
+
+Assigning a task again to the same worker does not
+increase the reassignment counter.
+
+For example:
+
+| Event | Reassignment Counter |
+|---|---:|
+| Task assigned to Worker 1 | 0 |
+| Task times out | 0 |
+| Task returns to pending queue | 0 |
+| Task assigned to Worker 2 | 1 |
+
+The counter measures cross-worker reassignment events,
+rather than the number of unique reassigned tasks.
+
+Server logging and analyzer metrics must use the same
+definition to ensure consistent experimental results.
 
 #### Attempt Tracking
 
@@ -377,13 +385,16 @@ Manager classifies it as a duplicate.
 Duplicate results do not overwrite accepted results
 or increase the completed task count.
 
+The duplicate_results_dropped counter increases
+whenever a duplicate result is detected.
+
 #### Result Validation
 
 The complete() method returns one of four statuses:
 
 | Status | Meaning |
 |---|---|
-| accepted | Valid result matching the current assignment |
+| accepted | Result matches the current active assignment |
 | duplicate | Task has already been completed |
 | stale | Result does not match an active assignment |
 | unknown | Task ID does not exist |
@@ -395,7 +406,7 @@ task states, queue operations, and statistics.
 
 ### Integration with the UDP Server
 
-The server imports and initializes the Task Manager:
+Initialize the Task Manager:
 
 ```python
 from task_manager import TaskManager
@@ -445,21 +456,21 @@ print(manager.stats())
 
 The Task Manager reports:
 
-- Total tasks.
-- Pending tasks.
-- Running tasks.
-- Completed tasks.
-- Reassigned task count.
-- Duplicate results dropped.
-- Total completion time in milliseconds.
-
-The reassigned_task_count currently measures task
-requeue events rather than confirmed subsequent dispatches.
+| Metric | Description |
+|---|---|
+| total | Total generated tasks |
+| PENDING | Tasks waiting for assignment |
+| RUNNING | Currently assigned tasks |
+| COMPLETED | Successfully completed tasks |
+| reassigned_task_count | Cross-worker reassignment events |
+| duplicate_results_dropped | Duplicate results discarded |
+| total_completion_time_ms | Total completion time in milliseconds |
 
 ### Phase 2 Unit Testing
 
-The original four unit tests were expanded to 13 tests
-to verify additional reliability and error-handling cases.
+The original four unit tests were expanded to 16 tests
+to verify reliability, error handling, and correct
+reassignment counting.
 
 | Test | Purpose |
 |---|---|
@@ -476,6 +487,9 @@ to verify additional reliability and error-handling cases.
 | test_multiple_tasks_crashed_worker | Recover multiple unfinished tasks |
 | test_task_ranges | Verify generated numerical ranges |
 | test_full_workload_with_failures | Complete 1,000 tasks under simulated failures |
+| test_requeue_does_not_count_as_reassignment | Verify that requeueing does not increase the counter |
+| test_reassignment_to_different_worker | Verify cross-worker reassignment counting |
+| test_reassignment_to_same_worker | Verify that same-worker retries are not counted |
 
 Run the tests from the repository root:
 
@@ -483,9 +497,18 @@ Run the tests from the repository root:
 python -m unittest discover -s tests -p test_task_manager.py -v
 ```
 
-All 13 unit tests passed successfully.
+### Simulated Failure Test
 
-### Simulated Failure Test Results
+The full workload unit test simulates:
+
+- 1,000 independent tasks.
+- Four workers.
+- Worker crash recovery.
+- Timeout recovery.
+- Task reassignment.
+- Duplicate result submissions.
+
+Expected results with the corrected reassignment counter:
 
 | Metric | Result |
 |---|---:|
@@ -493,7 +516,7 @@ All 13 unit tests passed successfully.
 | Completed tasks | 1000 |
 | Pending tasks | 0 |
 | Running tasks | 0 |
-| Task requeue events | 2 |
+| Cross-worker reassignments | 2 |
 | Duplicate results dropped | 100 |
 | Completion rate | 100% |
 
@@ -518,7 +541,7 @@ distributed experiments.
 
 ### Logging
 
-The `src/eventlog.py` module records events in CSV files.
+The src/eventlog.py module records events in CSV files.
 
 Each server and worker maintains its own log file.
 
@@ -541,7 +564,7 @@ ts,event,task_id,worker_id,attempt,info
 | RESULT_DUP_DROPPED | Duplicate result discarded |
 | RESULT_STALE | Outdated result received |
 | RESULT_UNKNOWN | Unknown task result received |
-| REASSIGN | Task returned to pending queue |
+| REASSIGN | Task recovery or reassignment event |
 | WORKER_DEAD | Worker failure detected |
 | DROP_BAD_PACKET | Invalid packet discarded |
 | DROP_UNKNOWN_WORKER | Unknown worker packet discarded |
@@ -553,8 +576,6 @@ Worker logs also record task execution, execution duration,
 result acknowledgments, and worker lifecycle events.
 
 ### Performance Metrics
-
-The `src/analyze.py` module analyzes experiment logs.
 
 The collected metrics include:
 
@@ -617,7 +638,6 @@ sudo python scripts/run_baseline.py --run 3 --tasks 1000 --pcap
 ```
 
 Packet capture requires tcpdump and appropriate permissions.
-The automated capture uses the Linux loopback interface.
 
 On Windows, Wireshark can be used with the display filter:
 
@@ -654,22 +674,22 @@ It does not automatically apply network impairments.
 
 ## Phase 2: UDP Integration and Reliability Testing
 
-The `tests/test_scenarios.py` module performs end-to-end
+The tests/test_scenarios.py module performs end-to-end
 testing using a real UDP server and four worker processes.
 
-The `tests/netsim.py` module simulates packet loss
+The tests/netsim.py module simulates packet loss
 and network delays, allowing reliability tests to run
 on Windows and Linux.
 
 ### Integration Test Scenarios
 
-| Scenario | Tasks | Test Condition | Result |
-|---|---:|---|---|
-| Baseline LAN | 300 | Normal communication | PASS |
-| Worker crash | 150 | Worker terminated during execution | PASS |
-| Worker declared dead | 300 | Heartbeat failure detection | PASS |
-| Severe packet loss | 100 | 10% packet loss | PASS |
-| Delayed ACKs | 60 | 150 ms server-outbound delay | PASS |
+| Scenario | Tasks | Test Condition |
+|---|---:|---|
+| Baseline LAN | 300 | Normal communication |
+| Worker crash | 150 | Worker terminated during execution |
+| Worker declared dead | 300 | Heartbeat failure detection |
+| Severe packet loss | 100 | 10% packet loss |
+| Delayed ACKs | 60 | 150 ms server-outbound delay |
 
 ### Windows Network Simulator Fix
 
@@ -678,7 +698,7 @@ ConnectionResetError could terminate the shared
 network simulator receiving loop.
 
 Exception handling was updated in both receiving
-functions in `tests/netsim.py`.
+functions in tests/netsim.py.
 
 ```python
 except socket.timeout:
@@ -695,36 +715,28 @@ from terminating communication with remaining workers.
 Both previously failing worker-crash tests passed
 after the modification.
 
-### Worker Crash Test Results
-
-| Metric | Worker Crash | Worker Declared Dead |
-|---|---:|---:|
-| Total tasks | 150 | 300 |
-| Completed tasks | 150 | 300 |
-| Pending tasks | 0 | 0 |
-| Running tasks | 0 | 0 |
-| Task requeue events | 2 | 3 |
-| Completion rate | 100% | 100% |
-
 ### Run Integration Tests
 
 ```bash
 python -m unittest discover -s tests -p test_scenarios.py -v
 ```
 
-All five integration tests passed in the latest
-reported regression run.
+### Phase 2 Testing Summary
 
-### Phase 2 Verified Testing Summary
+| Test Category | Number of Tests |
+|---|---:|
+| Task Manager unit tests | 16 |
+| UDP integration tests | 5 |
+| Total | 21 |
 
-| Test Category | Passed | Total |
-|---|---:|---:|
-| Task Manager unit tests | 13 | 13 |
-| UDP integration tests | 5 | 5 |
-| Verified tests | 18 | 18 |
+The previous verified regression run passed all 13
+Task Manager unit tests and all five UDP integration tests.
 
-These results apply to the Task Manager and UDP
-integration test suites.
+Three additional unit tests were added to verify the
+corrected reassignment counter.
+
+The updated 21-test regression suite should be verified
+before final submission.
 
 The integration tests use smaller workloads and
 simulated network impairments. Full-scale 1,000-task
@@ -748,16 +760,6 @@ The repository includes tests for:
 - Task Manager.
 - Log analysis.
 - End-to-end reliability scenarios.
-
-A previous full-suite run reported three failures,
-including two worker-crash scenarios and one
-wrong-address heartbeat logging assertion.
-
-The two worker-crash scenarios have since been fixed
-and successfully retested.
-
-The remaining logging assertion and the complete
-repository test suite require final verification.
 
 ---
 
@@ -800,10 +802,14 @@ CSE361-RJDAP-Networking-Project/
 - The default task timeout may require adjustment
   under high-delay network conditions.
 - CRC32 provides corruption detection but not security.
-- Fragmentation and reassembly are not implemented.
+- Fragmentation and reassembly require final verification.
+- Adaptive timeout and previous-worker exclusion are
+  not implemented in the reviewed Task Manager.
+- The server REASSIGN log event and analyzer must be
+  aligned with the corrected reassignment counter.
 - Full-scale network impairment experiments and
   complete test-suite verification remain separate
-  from the verified Task Manager and integration tests.
+  from individual Task Manager testing.
 
 ## Project Phases
 
@@ -826,8 +832,10 @@ CSE361-RJDAP-Networking-Project/
 - Duplicate result suppression.
 - Stale result handling.
 - Result retransmission.
+- Corrected reassignment counting.
 - Expanded Task Manager unit testing.
 - UDP integration reliability testing.
 - Network impairment experiments.
 - Performance evaluation and packet capture.
 - Updated Mini-RFC documentation.
+

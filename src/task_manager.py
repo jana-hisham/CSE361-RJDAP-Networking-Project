@@ -19,6 +19,7 @@ class Task:
     end: int
     status: Status = Status.PENDING
     worker_id: int | None = None
+    previous_worker_id: int | None = None
     attempt: int = 0
     deadline: float = 0.0
     result: int | None = None
@@ -39,17 +40,28 @@ class TaskManager:
         self.finished_at = None
 
     def assign(self, worker_id):
-        """Return a task snapshot dict, or None. Call from server dispatcher."""
+        """Return a task snapshot dict, or None."""
         with self.lock:
             while self.pending:
                 task = self.tasks[self.pending.popleft()]
+
                 if task.status != Status.PENDING:
                     continue
+
+                # Count reassignment to a different worker
+                if (
+                    task.previous_worker_id is not None
+                    and task.previous_worker_id != worker_id
+                ):
+                    self.reassigned_task_count += 1
+
                 task.status = Status.RUNNING
                 task.worker_id = worker_id
                 task.attempt += 1
                 task.deadline = time.monotonic() + self.timeout_s
+
                 return self._snapshot(task)
+
             return None
 
     def complete(self, task_id, worker_id, attempt, result):
@@ -75,34 +87,41 @@ class TaskManager:
             ):
                 self.finished_at = time.monotonic()
             return 'accepted'
-
     def requeue_expired(self, now=None):
-        """Requeue timed-out tasks. Called periodically by server."""
+        """Requeue timed-out tasks."""
         with self.lock:
             now = time.monotonic() if now is None else now
             expired = []
+
             for task in self.tasks.values():
                 if task.status == Status.RUNNING and now >= task.deadline:
+
+                    task.previous_worker_id = task.worker_id
                     task.status = Status.PENDING
                     task.worker_id = None
                     task.deadline = 0.0
+
                     self.pending.append(task.task_id)
                     expired.append(task.task_id)
-                    self.reassigned_task_count += 1
+
             return expired
 
     def requeue_worker(self, worker_id):
-        """Call when registration/heartbeat subsystem declares worker dead."""
+        """Recover unfinished tasks from a failed worker."""
         with self.lock:
             ids = []
+
             for task in self.tasks.values():
                 if task.status == Status.RUNNING and task.worker_id == worker_id:
+
+                    task.previous_worker_id = task.worker_id
                     task.status = Status.PENDING
                     task.worker_id = None
                     task.deadline = 0.0
+
                     self.pending.append(task.task_id)
                     ids.append(task.task_id)
-                    self.reassigned_task_count += 1
+
             return ids
 
     def stats(self):

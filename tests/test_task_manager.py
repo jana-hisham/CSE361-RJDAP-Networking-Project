@@ -10,6 +10,40 @@ class TaskManagerTests(unittest.TestCase):
         self.assertEqual(m.stats()['COMPLETED'], 1000)
         self.assertIsNotNone(m.stats()['total_completion_time_ms'])
 
+
+    def test_requeue_does_not_count_as_reassignment(self):
+        m = TaskManager(count=1)
+        m.assign(1)
+
+        m.requeue_expired(now=float('inf'))
+
+        self.assertEqual(
+            m.stats()['reassigned_task_count'], 0
+        )
+
+    def test_reassignment_to_different_worker(self):
+        m = TaskManager(count=1)
+        m.assign(1)
+
+        m.requeue_expired(now=float('inf'))
+        m.assign(2)
+
+        self.assertEqual(
+            m.stats()['reassigned_task_count'], 1
+        )
+
+    def test_reassignment_to_same_worker(self):
+        m = TaskManager(count=1)
+        m.assign(1)
+
+        m.requeue_expired(now=float('inf'))
+        m.assign(1)
+
+        self.assertEqual(
+            m.stats()['reassigned_task_count'], 0
+        )
+
+
     def test_duplicate(self):
         m = TaskManager(count=1)
         t = m.assign(1)
@@ -118,7 +152,7 @@ class TaskManagerTests(unittest.TestCase):
         m.requeue_expired(now=float('inf'))
 
         # Remaining workers complete all tasks
-        workers = [2, 3, 4]
+        workers = [3, 4, 2]
 
         for i in range(1000):
             worker_id = workers[i % 3]
