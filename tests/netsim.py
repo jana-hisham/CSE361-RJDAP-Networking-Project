@@ -44,6 +44,8 @@ class LossyProxy:
                 data, waddr = self.sock.recvfrom(2048)
             except socket.timeout:
                 continue
+            except ConnectionResetError:
+                continue
             except OSError:
                 break
             up = self.upstreams.get(waddr)
@@ -62,6 +64,8 @@ class LossyProxy:
             try:
                 data, _ = up.recvfrom(2048)
             except socket.timeout:
+                continue
+            except ConnectionResetError:
                 continue
             except OSError:
                 break
