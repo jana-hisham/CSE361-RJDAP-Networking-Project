@@ -192,6 +192,12 @@ try:
             )
 
             send_packet(worker_socket, server_address, result_packet)
+            log.log(
+                "RESULT_SENT",
+                packet.task_id,
+                worker_id,
+                packet.attempt
+            )
             pending_results[key] = (result_packet, time.monotonic())
 
         # Receive acknowledgment
