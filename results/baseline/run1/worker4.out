@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/work/src/worker.py", line 10, in <module>
+    log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
+                      ^^^^
+NameError: name 'args' is not defined

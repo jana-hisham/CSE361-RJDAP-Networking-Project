@@ -7,6 +7,8 @@ import uuid
 from protocol import Packet, MessageType, encode_packet, decode_packet
 from eventlog import EventLog
 
+log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
+
 
 # Calculate the assigned task
 def execute_task(start, end):
