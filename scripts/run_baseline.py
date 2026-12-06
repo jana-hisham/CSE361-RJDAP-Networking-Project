@@ -25,13 +25,13 @@ if a.pcap and shutil.which("tcpdump"):        # Linux; on Windows use Wireshark
 
 srv = subprocess.Popen(
     [py, "src/server.py", "--port", str(a.port), "--tasks", str(a.tasks),
-     "--seed", str(a.seed), "--log-dir", str(out)],
+     "--seed", str(a.seed), "--min-workers", "4", "--log-dir", str(out)],
     stdout=open(out/"server.out", "w"), stderr=subprocess.STDOUT)
 time.sleep(1)
 
 workers = [subprocess.Popen(
-    [py, "src/worker.py", "--id", str(i), "--server", f"127.0.0.1:{a.port}",
-     "--log-dir", str(out)],
+    [py, "src/worker.py", "--server", f"127.0.0.1:{a.port}",
+    "--log-dir", str(out)],
     stdout=open(out/f"worker{i}.out", "w"), stderr=subprocess.STDOUT)
     for i in range(1, 5)]
 
