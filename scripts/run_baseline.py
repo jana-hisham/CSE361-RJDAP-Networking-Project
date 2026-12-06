@@ -35,16 +35,16 @@ if a.pcap:
         print("tcpdump not found - capture with Wireshark manually (udp.port==%d)" % a.port)
 
 srv = subprocess.Popen(
-    [py, str(srv_script), "--port", str(a.port), "--tasks", str(a.tasks),
-     "--seed", str(a.seed), "--log-dir", str(out)],
-    stdout=open(out / "server.out", "w"), stderr=subprocess.STDOUT, cwd=ROOT)
+    [py, "src/server.py", "--port", str(a.port), "--tasks", str(a.tasks),
+     "--seed", str(a.seed), "--min-workers", "4", "--log-dir", str(out)],
+    stdout=open(out/"server.out", "w"), stderr=subprocess.STDOUT)
 time.sleep(1)
 
 # real worker.py must accept (and may ignore) --tasks, or remove it from this line
 workers = [subprocess.Popen(
-    [py, str(wrk_script)] + (["--id", str(i)] if a.stub else []) +
-    ["--server", f"127.0.0.1:{a.port}", "--tasks", str(a.tasks), "--log-dir", str(out)],
-    stdout=open(out / f"worker{i}.out", "w"), stderr=subprocess.STDOUT, cwd=ROOT)
+    [py, "src/worker.py", "--server", f"127.0.0.1:{a.port}",
+    "--log-dir", str(out)],
+    stdout=open(out/f"worker{i}.out", "w"), stderr=subprocess.STDOUT)
     for i in range(1, 5)]
 
 try:

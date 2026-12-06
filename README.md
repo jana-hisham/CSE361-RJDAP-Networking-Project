@@ -742,6 +742,40 @@ The integration tests use smaller workloads and
 simulated network impairments. Full-scale 1,000-task
 network impairment experiments are evaluated separately.
 
+### Full-Scale Network Impairment Experiments
+
+In addition to the smaller automated integration tests, full-scale experiments were conducted using Linux WSL and `tc/netem`, with one UDP server, four workers, and 1,000 tasks.
+
+| Scenario | Tasks Completed | Completion Time | Duplicate Executions | Result |
+|---|---|---|---|---|
+| 10% Packet Loss | 1,000/1,000 | 4.25 s | 0 | PASS |
+| 150 ms Server-Outbound Delay | 1,000/1,000 | 4.91 s | 0 | PASS |
+
+Both experiments completed successfully with zero task reassignments and zero duplicate executions. The separate duplicate-result server unit test also passed. The 10% loss run itself recorded zero duplicate results dropped.
+
+**Run 10% packet loss (Linux/WSL):**
+
+```bash
+sudo bash scripts/netem_apply.sh loss10 lo
+python3 scripts/run_baseline.py --scenario loss10 --run 1 --tasks 1000
+sudo bash scripts/netem_clear.sh lo
+```
+
+**Run 150 ms server-outbound delay:**
+
+```bash
+sudo bash scripts/netem_apply.sh delay150 lo
+python3 scripts/run_baseline.py --scenario delay150 --run 1 --tasks 1000
+sudo bash scripts/netem_clear.sh lo
+```
+
+The delay affects server-originated traffic rather than ACK packets exclusively. The analyzer requires the Python dependencies listed in `requirements.txt`.
+
+**Saved evidence:**
+- `results/loss10/run1/` — metrics, server and worker event CSVs, and terminal logs.
+- `results/delay150/run1/` — metrics, server and worker event CSVs, and terminal logs.
+
+The worker's existing unit-test suite also passed all 10 tests. Packet captures are not included in these two experiment directories.
 ---
 
 ## Complete Automated Test Suite
