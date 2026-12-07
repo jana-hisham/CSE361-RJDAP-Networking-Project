@@ -82,6 +82,19 @@ class ServerTestCase(unittest.TestCase):
 
 
 class RegistrationTests(ServerTestCase):
+    def test_default_heartbeat_timeout_is_1_5_seconds(self):
+        self.start()
+        self.assertEqual(self.srv.heartbeat_timeout, 1.5)
+
+    def test_receive_deadline_uses_nearest_task_deadline(self):
+        self.start(tasks=1, timeout_ms=250, heartbeat_timeout=1.5)
+        a = self.client()
+        a.join()
+        self.assertIsNotNone(a.recv_kind(M.TASK_DISPATCH))
+        timeout = self.srv.next_deadline_timeout()
+        self.assertGreaterEqual(timeout, 0)
+        self.assertLess(timeout, 0.5)
+
     def test_join_assigns_unique_ids(self):
         self.start()
         a, b = self.client(), self.client()
@@ -216,7 +229,9 @@ class DispatchTests(ServerTestCase):
         b.send(M.TASK_RESULT, t2.task_id, t2.attempt, (7,))
         again = b.recv_kind(M.TASK_DISPATCH, timeout=2.0)
         self.assertEqual((again.task_id, again.attempt), (t1.task_id, 2))
-        self.assertEqual(len(self.events("REASSIGN")), 1)
+        reassignments = self.events("REASSIGN")
+        self.assertEqual(len(reassignments), 1)
+        self.assertEqual(reassignments[0]["attempt"], "2")
 
     def test_suspect_worker_gets_no_new_work_until_it_speaks(self):
         self.start(tasks=5, timeout_ms=100)
@@ -239,6 +254,9 @@ class DispatchTests(ServerTestCase):
         t = b.recv_kind(M.TASK_DISPATCH, timeout=1.0)
         self.assertEqual((t.task_id, t.attempt), (1, 2))
         self.assertEqual(len(self.events("WORKER_DEAD")), 1)
+        reassignments = self.events("REASSIGN")
+        self.assertEqual(len(reassignments), 1)
+        self.assertEqual(reassignments[0]["attempt"], "2")
 
     def test_server_stops_after_all_tasks_complete(self):
         self.start(tasks=3)
