@@ -7,7 +7,6 @@ import uuid
 from protocol import Packet, MessageType, encode_packet, decode_packet
 from eventlog import EventLog
 
-log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
 
 
 # Calculate the assigned task
@@ -61,6 +60,8 @@ parser.add_argument("--server", default="127.0.0.1:9000")
 parser.add_argument("--tasks", type=int, default=1000)
 parser.add_argument("--log-dir", default="results/worker_test")
 args = parser.parse_args()
+
+log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
 
 worker_id = 0
 server_ip, server_port = args.server.split(":")
