@@ -1,0 +1,13 @@
+total_completion_time_s: 41.98254108428955
+reassigned_task_count: 7
+duplicate_results_dropped: 7
+workers_declared_dead: 0
+tasks_completed: 1000
+tasks_counted_more_than_once: 0
+worker_idle_time_ms: {'worker_1d2300b3': 41978.3, 'worker_3610f76c': 41978.5, 'worker_aa75af5d': 41978.8, 'worker_e939c474': 41978.9}
+duplicate_executions: 6
+result_retransmissions: 69
+max_result_sends_per_task: 43
+PASS_all_complete: True
+PASS_exactly_once: True
+VERDICT: PASS

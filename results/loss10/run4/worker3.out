@@ -1,0 +1,1524 @@
+Worker 0 started!
+Server address: 127.0.0.1:9000
+WORKER_JOIN sent!
+Joined server successfully!
+Task 4 result: 516071904
+Task 4 acknowledged!
+Task 7 result: 602368641
+Task 7 acknowledged!
+Task 10 result: 688665378
+Task 10 acknowledged!
+Task 13 result: 774962115
+Task 13 acknowledged!
+Task 15 result: 832493273
+Task 15 acknowledged!
+Task 16 result: 861258852
+Task 17 result: 890024431
+Task 18 result: 918790010
+Task 18 acknowledged!
+Task 19 result: 947555589
+Task 20 result: 976321168
+Task 20 acknowledged!
+Task 21 result: 5086740
+Task 21 acknowledged!
+Task 22 result: 33852319
+Task 22 acknowledged!
+Task 23 result: 62617898
+Retrying result for Task 16
+Retrying result for Task 17
+Retrying result for Task 19
+Retrying result for Task 23
+Task 16 acknowledged!
+Task 28 result: 206445793
+Task 17 acknowledged!
+Task 19 acknowledged!
+Task 28 acknowledged!
+Task 30 result: 263976951
+Task 30 acknowledged!
+Retrying result for Task 23
+Task 36 result: 436570425
+Task 36 acknowledged!
+Task 38 result: 494101583
+Task 38 acknowledged!
+Task 40 result: 551632741
+Task 40 acknowledged!
+Task 42 result: 609163899
+Task 44 result: 666695057
+Task 44 acknowledged!
+Task 45 result: 695460636
+Task 45 acknowledged!
+Task 46 result: 724226215
+Task 47 result: 752991794
+Task 47 acknowledged!
+Task 48 result: 781757373
+Task 48 acknowledged!
+Task 49 result: 810522952
+Task 49 acknowledged!
+Task 50 result: 839288531
+Retrying result for Task 23
+Retrying result for Task 42
+Retrying result for Task 46
+Retrying result for Task 50
+Task 42 acknowledged!
+Task 56 result: 11881998
+Task 46 acknowledged!
+Task 56 acknowledged!
+Task 58 result: 69413156
+Task 58 acknowledged!
+Task 60 result: 126944314
+Task 60 acknowledged!
+Task 62 result: 184475472
+Worker 3: Heartbeat sent!
+Task 70 result: 414600104
+Task 70 acknowledged!
+Task 72 result: 472131262
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 62
+Task 62 acknowledged!
+Task 80 result: 702255894
+Task 80 acknowledged!
+Task 81 result: 731021473
+Task 81 acknowledged!
+Task 82 result: 759787052
+Task 83 result: 788552631
+Task 83 acknowledged!
+Task 84 result: 817318210
+Task 84 acknowledged!
+Task 85 result: 846083789
+Task 85 acknowledged!
+Task 86 result: 874849368
+Task 86 acknowledged!
+Task 87 result: 903614947
+Task 87 acknowledged!
+Task 88 result: 932380526
+Task 88 acknowledged!
+Task 89 result: 961146105
+Task 89 acknowledged!
+Task 90 result: 989911684
+Task 90 acknowledged!
+Task 91 result: 18677256
+Task 91 acknowledged!
+Task 92 result: 47442835
+Task 92 acknowledged!
+Task 93 result: 76208414
+Task 94 result: 104973993
+Task 94 acknowledged!
+Task 95 result: 133739572
+Task 95 acknowledged!
+Task 96 result: 162505151
+Task 96 acknowledged!
+Task 97 result: 191270730
+Task 97 acknowledged!
+Task 98 result: 220036309
+Retrying result for Task 72
+Task 101 result: 306333046
+Task 101 acknowledged!
+Task 102 result: 335098625
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 82
+Retrying result for Task 93
+Retrying result for Task 98
+Task 82 acknowledged!
+Task 93 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Task 111 result: 593988836
+Task 111 acknowledged!
+Task 112 result: 622754415
+Task 112 acknowledged!
+Task 113 result: 651519994
+Task 113 acknowledged!
+Task 114 result: 680285573
+Task 114 acknowledged!
+Task 115 result: 709051152
+Task 115 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 72
+Retrying result for Task 102
+Task 127 result: 54238093
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Worker 3: Heartbeat sent!
+Task 132 result: 198065988
+Task 132 acknowledged!
+Task 134 result: 255597146
+Task 134 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Task 152 result: 773377568
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Task 157 result: 917205463
+Task 157 acknowledged!
+Task 158 result: 945971042
+Task 160 result: 3502193
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Task 163 result: 89798930
+Task 163 acknowledged!
+Task 164 result: 118564509
+Task 164 acknowledged!
+Task 165 result: 147330088
+Task 165 acknowledged!
+Task 166 result: 176095667
+Task 166 acknowledged!
+Task 167 result: 204861246
+Task 167 acknowledged!
+Task 168 result: 233626825
+Task 168 acknowledged!
+Task 169 result: 262392404
+Task 169 acknowledged!
+Task 170 result: 291157983
+Task 170 acknowledged!
+Task 171 result: 319923562
+Task 171 acknowledged!
+Task 172 result: 348689141
+Task 172 acknowledged!
+Task 173 result: 377454720
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 158
+Retrying result for Task 160
+Task 158 acknowledged!
+Retrying result for Task 98
+Task 179 result: 550048194
+Task 179 acknowledged!
+Task 180 result: 578813773
+Task 180 acknowledged!
+Task 181 result: 607579352
+Task 181 acknowledged!
+Task 182 result: 636344931
+Task 182 acknowledged!
+Task 183 result: 665110510
+Task 183 acknowledged!
+Task 184 result: 693876089
+Task 184 acknowledged!
+Task 185 result: 722641668
+Task 185 acknowledged!
+Task 186 result: 751407247
+Task 186 acknowledged!
+Task 187 result: 780172826
+Task 187 acknowledged!
+Task 188 result: 808938405
+Task 188 acknowledged!
+Task 189 result: 837703984
+Task 189 acknowledged!
+Task 190 result: 866469563
+Task 190 acknowledged!
+Task 191 result: 895235142
+Task 191 acknowledged!
+Task 192 result: 924000721
+Task 192 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Task 214 result: 556843452
+Task 214 acknowledged!
+Task 215 result: 585609031
+Task 215 acknowledged!
+Task 216 result: 614374610
+Task 216 acknowledged!
+Task 217 result: 643140189
+Task 218 result: 671905768
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 160
+Task 221 result: 758202505
+Worker 3: Heartbeat sent!
+Task 221 acknowledged!
+Task 223 result: 815733663
+Task 223 acknowledged!
+Task 226 result: 902030400
+Retrying result for Task 98
+Task 226 acknowledged!
+Task 229 result: 988327137
+Task 229 acknowledged!
+Task 232 result: 74623867
+Task 232 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 217
+Retrying result for Task 218
+Task 240 result: 304748499
+Task 217 acknowledged!
+Task 240 acknowledged!
+Task 242 result: 362279657
+Task 244 result: 419810815
+Task 244 acknowledged!
+Task 246 result: 477341973
+Task 246 acknowledged!
+Task 247 result: 506107552
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Task 250 result: 592404289
+Task 250 acknowledged!
+Task 251 result: 621169868
+Task 251 acknowledged!
+Task 252 result: 649935447
+Task 252 acknowledged!
+Task 253 result: 678701026
+Task 253 acknowledged!
+Task 254 result: 707466605
+Task 254 acknowledged!
+Task 255 result: 736232184
+Task 256 result: 764997763
+Task 256 acknowledged!
+Task 257 result: 793763342
+Task 257 acknowledged!
+Task 258 result: 822528921
+Task 258 acknowledged!
+Task 259 result: 851294500
+Task 259 acknowledged!
+Task 261 result: 908825658
+Task 263 result: 966356816
+Task 263 acknowledged!
+Task 264 result: 995122395
+Task 264 acknowledged!
+Task 265 result: 23887967
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 242
+Retrying result for Task 247
+Task 242 acknowledged!
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 255
+Retrying result for Task 261
+Retrying result for Task 265
+Task 284 result: 570433968
+Task 255 acknowledged!
+Task 261 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Task 290 result: 743027442
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 284
+Task 306 result: 203276699
+Task 284 acknowledged!
+Task 306 acknowledged!
+Task 308 result: 260807857
+Task 310 result: 318339015
+Task 310 acknowledged!
+Task 312 result: 375870173
+Task 312 acknowledged!
+Task 314 result: 433401331
+Task 314 acknowledged!
+Task 316 result: 490932489
+Task 316 acknowledged!
+Task 318 result: 548463647
+Task 318 acknowledged!
+Task 320 result: 605994805
+Task 320 acknowledged!
+Task 322 result: 663525963
+Task 322 acknowledged!
+Task 324 result: 721057121
+Task 324 acknowledged!
+Task 326 result: 778588279
+Task 326 acknowledged!
+Task 328 result: 836119437
+Task 328 acknowledged!
+Task 329 result: 864885016
+Task 329 acknowledged!
+Task 330 result: 893650595
+Task 330 acknowledged!
+Task 331 result: 922416174
+Task 331 acknowledged!
+Task 332 result: 951181753
+Task 332 acknowledged!
+Task 333 result: 979947332
+Task 334 result: 8712904
+Task 335 result: 37478483
+Worker 3: Heartbeat sent!
+Task 338 result: 123775220
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Task 338 acknowledged!
+Task 340 result: 181306378
+Task 342 result: 238837536
+Task 342 acknowledged!
+Task 344 result: 296368694
+Task 344 acknowledged!
+Task 345 result: 325134273
+Task 345 acknowledged!
+Task 346 result: 353899852
+Task 346 acknowledged!
+Task 347 result: 382665431
+Task 347 acknowledged!
+Task 348 result: 411431010
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 308
+Retrying result for Task 333
+Retrying result for Task 334
+Retrying result for Task 335
+Task 308 acknowledged!
+Task 333 acknowledged!
+Task 334 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 340
+Retrying result for Task 348
+Task 372 result: 101804899
+Task 372 acknowledged!
+Task 373 result: 130570478
+Task 373 acknowledged!
+Task 374 result: 159336057
+Task 374 acknowledged!
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Task 381 result: 360695110
+Task 381 acknowledged!
+Task 382 result: 389460689
+Task 382 acknowledged!
+Task 383 result: 418226268
+Task 383 acknowledged!
+Task 384 result: 446991847
+Task 384 acknowledged!
+Task 385 result: 475757426
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 340
+Retrying result for Task 348
+Task 398 result: 849709953
+Task 340 acknowledged!
+Task 398 acknowledged!
+Task 401 result: 936006690
+Task 401 acknowledged!
+Task 403 result: 993537848
+Task 403 acknowledged!
+Task 405 result: 51068999
+Task 406 result: 79834578
+Task 406 acknowledged!
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Task 415 result: 338724789
+Task 415 acknowledged!
+Task 416 result: 367490368
+Task 416 acknowledged!
+Task 417 result: 396255947
+Task 417 acknowledged!
+Task 418 result: 425021526
+Task 418 acknowledged!
+Task 419 result: 453787105
+Task 419 acknowledged!
+Task 420 result: 482552684
+Task 420 acknowledged!
+Task 421 result: 511318263
+Task 421 acknowledged!
+Task 422 result: 540083842
+Task 423 result: 568849421
+Task 423 acknowledged!
+Task 424 result: 597615000
+Task 425 result: 626380579
+Task 426 result: 655146158
+Task 427 result: 683911737
+Task 427 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 405
+Task 454 result: 460582363
+Task 405 acknowledged!
+Task 456 result: 518113521
+Task 456 acknowledged!
+Task 458 result: 575644679
+Task 458 acknowledged!
+Task 460 result: 633175837
+Task 460 acknowledged!
+Task 462 result: 690706995
+Task 462 acknowledged!
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 422
+Retrying result for Task 424
+Retrying result for Task 425
+Retrying result for Task 426
+Task 475 result: 64659515
+Task 425 acknowledged!
+Task 426 acknowledged!
+Worker 3: Heartbeat sent!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 454
+Task 483 result: 294784147
+Task 454 acknowledged!
+Task 483 acknowledged!
+Task 484 result: 323549726
+Task 484 acknowledged!
+Task 485 result: 352315305
+Task 485 acknowledged!
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 422
+Retrying result for Task 424
+Retrying result for Task 475
+Task 503 result: 870095727
+Task 422 acknowledged!
+Task 424 acknowledged!
+Task 503 acknowledged!
+Task 504 result: 898861306
+Task 504 acknowledged!
+Task 505 result: 927626885
+Task 505 acknowledged!
+Task 506 result: 956392464
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Task 528 result: 589235195
+Task 528 acknowledged!
+Task 530 result: 646766353
+Task 530 acknowledged!
+Task 532 result: 704297511
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Task 536 result: 819359827
+Task 536 acknowledged!
+Task 537 result: 848125406
+Task 538 result: 876890985
+Task 539 result: 905656564
+Task 539 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Task 553 result: 308374663
+Task 553 acknowledged!
+Task 554 result: 337140242
+Retrying result for Task 173
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 537
+Retrying result for Task 538
+Task 560 result: 509733716
+Task 537 acknowledged!
+Task 538 acknowledged!
+Task 561 result: 538499295
+Task 561 acknowledged!
+Task 562 result: 567264874
+Task 562 acknowledged!
+Task 563 result: 596030453
+Task 563 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Task 584 result: 200107605
+Task 584 acknowledged!
+Task 585 result: 228873184
+Task 585 acknowledged!
+Task 586 result: 257638763
+Task 586 acknowledged!
+Task 588 result: 315169921
+Worker 3: Heartbeat sent!
+Task 588 acknowledged!
+Task 590 result: 372701079
+Task 590 acknowledged!
+Task 592 result: 430232237
+Task 592 acknowledged!
+Task 593 result: 458997816
+Task 593 acknowledged!
+Task 594 result: 487763395
+Task 595 result: 516528974
+Task 595 acknowledged!
+Task 596 result: 545294553
+Task 596 acknowledged!
+Task 597 result: 574060132
+Task 597 acknowledged!
+Task 598 result: 602825711
+Task 598 acknowledged!
+Task 599 result: 631591290
+Retrying result for Task 173
+Task 599 acknowledged!
+Task 600 result: 660356869
+Task 600 acknowledged!
+Task 601 result: 689122448
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 560
+Task 560 acknowledged!
+Task 611 result: 976778238
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 594
+Retrying result for Task 601
+Task 616 result: 120606126
+Task 594 acknowledged!
+Task 616 acknowledged!
+Task 619 result: 206902863
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Task 630 result: 523324232
+Task 631 result: 552089811
+Task 631 acknowledged!
+Task 632 result: 580855390
+Task 632 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Task 655 result: 242463700
+Task 655 acknowledged!
+Task 657 result: 299994858
+Task 657 acknowledged!
+Task 658 result: 328760437
+Task 658 acknowledged!
+Task 659 result: 357526016
+Task 659 acknowledged!
+Task 661 result: 415057174
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 630
+Task 630 acknowledged!
+Task 662 result: 443822753
+Task 663 result: 472588332
+Task 663 acknowledged!
+Task 664 result: 501353911
+Task 664 acknowledged!
+Task 665 result: 530119490
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Task 677 result: 875306438
+Task 677 acknowledged!
+Task 679 result: 932837596
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 662
+Retrying result for Task 665
+Task 683 result: 47899905
+Task 662 acknowledged!
+Task 683 acknowledged!
+Task 684 result: 76665484
+Task 684 acknowledged!
+Task 685 result: 105431063
+Task 685 acknowledged!
+Task 686 result: 134196642
+Task 686 acknowledged!
+Task 687 result: 162962221
+Worker 3: Heartbeat sent!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Task 729 result: 371116532
+Task 729 acknowledged!
+Task 730 result: 399882111
+Task 730 acknowledged!
+Task 731 result: 428647690
+Task 731 acknowledged!
+Task 732 result: 457413269
+Task 733 result: 486178848
+Task 733 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Task 740 result: 687537901
+Task 740 acknowledged!
+Task 743 result: 773834638
+Task 743 acknowledged!
+Task 745 result: 831365796
+Task 745 acknowledged!
+Task 747 result: 888896954
+Task 747 acknowledged!
+Task 749 result: 946428112
+Task 749 acknowledged!
+Task 751 result: 3959263
+Task 751 acknowledged!
+Task 752 result: 32724842
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Task 754 result: 90256000
+Retrying result for Task 732
+Task 754 acknowledged!
+Task 755 result: 119021579
+Task 732 acknowledged!
+Task 755 acknowledged!
+Task 756 result: 147787158
+Task 756 acknowledged!
+Task 757 result: 176552737
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Task 780 result: 838161054
+Task 780 acknowledged!
+Task 781 result: 866926633
+Task 781 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Task 792 result: 183347995
+Task 792 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Task 798 result: 355941469
+Task 798 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Task 802 result: 471003785
+Task 802 acknowledged!
+Task 804 result: 528534943
+Task 806 result: 586066101
+Task 806 acknowledged!
+Task 808 result: 643597259
+Worker 3: Heartbeat sent!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Task 821 result: 17549779
+Task 821 acknowledged!
+Task 822 result: 46315358
+Task 822 acknowledged!
+Task 823 result: 75080937
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Retrying result for Task 804
+Retrying result for Task 808
+Task 830 result: 276439990
+Task 804 acknowledged!
+Task 831 result: 305205569
+Task 832 result: 333971148
+Task 832 acknowledged!
+Task 833 result: 362736727
+Task 833 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 823
+Task 853 result: 938048307
+Task 857 result: 53110616
+Task 857 acknowledged!
+Task 860 result: 139407353
+Task 860 acknowledged!
+Task 863 result: 225704090
+Task 863 acknowledged!
+Task 866 result: 312000827
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 830
+Task 830 acknowledged!
+Retrying result for Task 831
+Task 831 acknowledged!
+Task 871 result: 455828722
+Task 871 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Task 873 result: 513359880
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 823
+Retrying result for Task 853
+Task 879 result: 685953354
+Task 853 acknowledged!
+Task 879 acknowledged!
+Task 881 result: 743484512
+Task 881 acknowledged!
+Task 883 result: 801015670
+Task 883 acknowledged!
+Task 885 result: 858546828
+Task 885 acknowledged!
+Task 887 result: 916077986
+Task 887 acknowledged!
+Retrying result for Task 866
+Task 889 result: 973609144
+Task 889 acknowledged!
+Task 891 result: 31140295
+Task 891 acknowledged!
+Task 893 result: 88671453
+Task 893 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Task 903 result: 376327243
+Retrying result for Task 873
+Retrying result for Task 611
+Retrying result for Task 665
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 823
+Retrying result for Task 866
+Task 913 result: 663983033
+Task 913 acknowledged!
+Task 915 result: 721514191
+Task 915 acknowledged!
+Task 917 result: 779045349
+Task 919 result: 836576507
+Task 919 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 679
+Retrying result for Task 757
+Retrying result for Task 808
+Task 921 result: 894107665
+Worker 3: Heartbeat sent!
+Task 921 acknowledged!
+Task 922 result: 922873244
+Task 922 acknowledged!
+Task 923 result: 951638823
+Task 923 acknowledged!
+Task 924 result: 980404402
+Task 924 acknowledged!
+Task 925 result: 9169974
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 873
+Task 928 result: 95466711
+Task 928 acknowledged!
+Task 929 result: 124232290
+Task 929 acknowledged!
+Task 930 result: 152997869
+Task 930 acknowledged!
+Task 931 result: 181763448
+Task 931 acknowledged!
+Task 932 result: 210529027
+Task 932 acknowledged!
+Task 934 result: 268060185
+Task 934 acknowledged!
+Task 937 result: 354356922
+Task 937 acknowledged!
+Task 940 result: 440653659
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Retrying result for Task 917
+Task 917 acknowledged!
+Retrying result for Task 925
+Task 953 result: 814606186
+Task 953 acknowledged!
+Task 955 result: 872137344
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 873
+Task 961 result: 44730811
+Task 961 acknowledged!
+Task 963 result: 102261969
+Task 963 acknowledged!
+Task 965 result: 159793127
+Task 965 acknowledged!
+Retrying result for Task 940
+Task 967 result: 217324285
+Task 967 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Retrying result for Task 925
+Retrying result for Task 955
+Task 978 result: 533745654
+Task 978 acknowledged!
+Task 979 result: 562511233
+Task 979 acknowledged!
+Task 980 result: 591276812
+Task 980 acknowledged!
+Task 981 result: 620042391
+Task 981 acknowledged!
+Task 982 result: 648807970
+Task 982 acknowledged!
+Task 984 result: 706339128
+Task 984 acknowledged!
+Task 986 result: 763870286
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 873
+Retrying result for Task 940
+Task 34 result: 379039267
+Task 34 acknowledged!
+Task 50 result: 839288531
+Task 50 acknowledged!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Task 72 result: 472131262
+Retrying result for Task 925
+Retrying result for Task 955
+Task 72 acknowledged!
+Task 100 result: 277567467
+Task 100 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 50
+Retrying result for Task 98
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 986
+Task 50 acknowledged!
+Task 98 acknowledged!
+Retrying result for Task 873
+Retrying result for Task 940
+Task 151 result: 744611989
+Task 151 acknowledged!
+Worker 3: Heartbeat sent!
+Retrying result for Task 72
+Retrying result for Task 102
+Retrying result for Task 127
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Task 72 acknowledged!
+Task 127 acknowledged!
+Retrying result for Task 925
+Retrying result for Task 955
+Task 245 result: 448576394
+Task 245 acknowledged!
+Task 248 result: 534873131
+Task 248 acknowledged!
+Task 262 result: 937591237
+Task 262 acknowledged!
+Task 271 result: 196481441
+Task 271 acknowledged!
+Task 285 result: 599199547
+Task 285 acknowledged!
+Task 288 result: 685496284
+Task 288 acknowledged!
+Task 289 result: 714261863
+Task 289 acknowledged!
+Retrying result for Task 23
+Retrying result for Task 160
+Retrying result for Task 265
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 986
+Task 23 acknowledged!
+Task 160 acknowledged!
+Task 265 acknowledged!
+Retrying result for Task 873
+Retrying result for Task 940
+Task 337 result: 95009641
+Task 337 acknowledged!
+Task 348 result: 411431010
+Task 348 acknowledged!
+Task 353 result: 555258905
+Task 357 result: 670321221
+Task 357 acknowledged!
+Task 366 result: 929211432
+Retrying result for Task 102
+Retrying result for Task 152
+Retrying result for Task 173
+Retrying result for Task 218
+Retrying result for Task 247
+Retrying result for Task 290
+Retrying result for Task 348
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Task 102 acknowledged!
+Task 173 acknowledged!
+Task 218 acknowledged!
+Task 247 acknowledged!
+Task 348 acknowledged!
+Retrying result for Task 925
+Retrying result for Task 955
+Retrying result for Task 335
+Retrying result for Task 385
+Retrying result for Task 475
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 986
+Task 335 acknowledged!
+Task 502 result: 841330148
+Task 385 acknowledged!
+Task 475 acknowledged!
+Task 502 acknowledged!
+Task 519 result: 330344984
+Task 519 acknowledged!
+Task 525 result: 502938458
+Task 525 acknowledged!
+Task 531 result: 675531932
+Task 531 acknowledged!
+Task 532 result: 704297511
+Task 532 acknowledged!
+Task 535 result: 790594248
+Retrying result for Task 873
+Retrying result for Task 940
+Task 535 acknowledged!
+Retrying result for Task 353
+Task 540 result: 934422143
+Retrying result for Task 366
+Task 353 acknowledged!
+Task 544 result: 49484452
+Task 544 acknowledged!
+Task 550 result: 222077926
+Task 550 acknowledged!
+Task 552 result: 279609084
+Task 554 result: 337140242
+Task 554 acknowledged!
+Task 559 result: 480968137
+Task 559 acknowledged!
+Task 564 result: 624796032
+Task 564 acknowledged!
+Task 565 result: 653561611
+Task 565 acknowledged!
+Task 569 result: 768623927
+Task 569 acknowledged!
+Task 583 result: 171342026
+Task 583 acknowledged!
+Task 591 result: 401466658
+Task 591 acknowledged!
+Task 601 result: 689122448
+Task 601 acknowledged!
+Task 603 result: 746653606
+Task 603 acknowledged!
+Task 611 result: 976778238
+Task 611 acknowledged!
+Task 613 result: 34309389
+Task 613 acknowledged!
+Task 614 result: 63074968
+Task 614 acknowledged!
+Task 615 result: 91840547
+Task 615 acknowledged!
+Task 619 result: 206902863
+Task 619 acknowledged!
+Task 626 result: 408261916
+Task 626 acknowledged!
+Retrying result for Task 152
+Retrying result for Task 290
+Retrying result for Task 532
+Retrying result for Task 554
+Retrying result for Task 601
+Retrying result for Task 611
+Retrying result for Task 619
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Retrying result for Task 925
+Retrying result for Task 955
+Task 532 acknowledged!
+Task 601 acknowledged!
+Task 619 acknowledged!
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 986
+Task 682 result: 19134326
+Task 682 acknowledged!
+Task 687 result: 162962221
+Task 687 acknowledged!
+Task 688 result: 191727800
+Retrying result for Task 873
+Retrying result for Task 940
+Retrying result for Task 366
+Retrying result for Task 540
+Retrying result for Task 552
+Task 540 acknowledged!
+Task 750 result: 975193691
+Task 552 acknowledged!
+Retrying result for Task 152
+Retrying result for Task 290
+Retrying result for Task 554
+Retrying result for Task 611
+Retrying result for Task 661
+Retrying result for Task 665
+Retrying result for Task 679
+Retrying result for Task 687
+Retrying result for Task 752
+Retrying result for Task 757
+Retrying result for Task 808
+Retrying result for Task 823
+Retrying result for Task 866
+Retrying result for Task 925
+Retrying result for Task 955
+Task 554 acknowledged!
+Task 611 acknowledged!
+Task 687 acknowledged!
+Task 752 acknowledged!
+Task 757 acknowledged!
+Retrying result for Task 506
+Retrying result for Task 903
+Retrying result for Task 986
+Retrying result for Task 688
+Task 892 result: 59905874
+Task 892 acknowledged!
+Worker 3: Heartbeat sent!
+Retrying result for Task 873
+Retrying result for Task 940
+Retrying result for Task 366
+Retrying result for Task 750
+Task 925 result: 9169974
+Task 925 acknowledged!
+Task 926 result: 37935553
+Task 926 acknowledged!
+Task 927 result: 66701132
+Task 927 acknowledged!
+Task 940 result: 440653659
+Task 940 acknowledged!
+Task 947 result: 642012712
+Task 947 acknowledged!
+Task 951 result: 757075028

@@ -1,0 +1,1 @@
+killed worker pid=493 at t=1796648168.536456 (1.0s after workers started)

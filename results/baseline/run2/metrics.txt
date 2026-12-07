@@ -1,10 +1,10 @@
-total_completion_time_s: 2.6918890476226807
+total_completion_time_s: 2.248621940612793
 reassigned_task_count: 0
 duplicate_results_dropped: 0
 workers_declared_dead: 0
 tasks_completed: 1000
 tasks_counted_more_than_once: 0
-worker_idle_time_ms: {'worker_69c8d03c': 2688.8, 'worker_93a8dce8': 2688.9, 'worker_afa85c82': 2688.7, 'worker_f51bb3a2': 2688.7}
+worker_idle_time_ms: {'worker_164ddd82': 2246.7, 'worker_3bf5a92a': 2246.7, 'worker_6f97e730': 2246.7, 'worker_8b150009': 2246.6}
 duplicate_executions: 0
 result_retransmissions: 0
 max_result_sends_per_task: 1
