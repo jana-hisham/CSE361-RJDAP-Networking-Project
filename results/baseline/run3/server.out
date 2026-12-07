@@ -1,0 +1,2 @@
+[server] listening on ('0.0.0.0', 9000)
+[server] all tasks complete: {'total': 1000, 'PENDING': 0, 'RUNNING': 0, 'COMPLETED': 1000, 'reassigned_task_count': 0, 'duplicate_results_dropped': 0, 'total_completion_time_ms': 3569.7}

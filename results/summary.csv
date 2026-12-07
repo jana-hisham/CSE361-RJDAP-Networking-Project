@@ -1,5 +1,6 @@
-scenario,run,completion_s,reassigned,dups_dropped,dup_exec,completed,pass
-baseline,1,2.76,0,0,0,1000,True
-baseline,1,3.206,0,0,0,0,1000,True
-baseline,1,nan,0,0,0,0,0,False
-baseline,1,nan,0,0,0,0,0,False
+scenario,run,completion_s,reassigned,dups_dropped,dup_exec,result_retx,completed,pass
+baseline,1,2.568,0,0,0,0,1000,True
+baseline,2,2.692,0,0,0,0,1000,True
+baseline,3,2.744,0,0,0,0,1000,True
+baseline,4,2.716,0,0,0,0,1000,True
+baseline,5,2.899,0,0,0,0,1000,True

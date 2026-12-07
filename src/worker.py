@@ -59,9 +59,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--server", default="127.0.0.1:9000")
 parser.add_argument("--tasks", type=int, default=1000)
 parser.add_argument("--log-dir", default="results/worker_test")
+parser.add_argument("--id", type=int, default=0)   # log-file label only
 args = parser.parse_args()
-
 log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
+
 
 worker_id = 0
 server_ip, server_port = args.server.split(":")
