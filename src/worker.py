@@ -3,8 +3,9 @@ import argparse
 import time
 import threading
 import uuid
+import struct
 
-from protocol import Packet, MessageType, encode_packet, decode_packet
+from protocol import Packet, MessageType, encode_packet, decode_packet, reassemble
 from eventlog import EventLog
 
 
@@ -99,6 +100,7 @@ max_retry_interval = 4.0
 max_result_retries = 8
 
 pending_results = {}
+pending_fragments = {}
 completed_calculations = {}
 
 
@@ -169,7 +171,57 @@ try:
             print("Invalid packet:", error)
             log.log("INVALID_PACKET", info=str(error))
             continue
+        # Receive and reassemble task fragments
+        if packet.kind == MessageType.TASK_FRAGMENT:
+            if not joined or packet.worker_id != worker_id:
+                continue
 
+            key = (packet.task_id, packet.worker_id, packet.attempt)
+            index, count, chunk = packet.values
+
+            fragments = pending_fragments.setdefault(key, {})
+
+            # Reject conflicting fragments
+            if fragments:
+                existing_count = next(iter(fragments.values())).values[1]
+                if existing_count != count:
+                    del pending_fragments[key]
+                    continue
+
+            if index in fragments and fragments[index] != packet:
+                del pending_fragments[key]
+                continue
+
+            fragments[index] = packet
+
+            # Wait until all fragments arrive
+            if len(fragments) < count:
+                continue
+
+            try:
+                # Combine fragments into the original task data
+                payload = reassemble(fragments.values())
+
+                if payload is None or len(payload) != 8:
+                    raise ValueError("Invalid reassembled task payload")
+
+                start, end = struct.unpack("!ii", payload)
+
+            except ValueError as error:
+                log.log("INVALID_PACKET", info=str(error))
+                del pending_fragments[key]
+                continue
+
+            del pending_fragments[key]
+
+            # Convert back into a normal task dispatch
+            packet = Packet(
+                kind=MessageType.TASK_DISPATCH,
+                task_id=packet.task_id,
+                worker_id=packet.worker_id,
+                attempt=packet.attempt,
+                values=(start, end)
+            )
         # Server accepts registration
         if packet.kind == MessageType.JOIN_ACCEPT:
             if not joined:
@@ -230,6 +282,7 @@ try:
                 "sent_at": time.monotonic(),
                 "retries": 0,
             }
+            
 
         # Receive acknowledgment
         elif packet.kind == MessageType.ACK_RESULT and joined:
