@@ -15,8 +15,7 @@ try:
 except ImportError:
     from TASKS.task_manager import TaskManager   
 
-HEARTBEAT_TIMEOUT_S = 6.0  
-TICK_S = 0.02           
+HEARTBEAT_TIMEOUT_S = 1.5
 LINGER_S = 1.0             
 
 
@@ -26,7 +25,6 @@ class Server:
                  min_workers=1, linger_s=LINGER_S):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind((host, port))
-        self.sock.settimeout(TICK_S)
         self.port = self.sock.getsockname()[1]
         self.log = EventLog(f"{log_dir}/server_events.csv")
         self.manager = TaskManager(count=tasks, timeout_ms=timeout_ms)
@@ -38,9 +36,17 @@ class Server:
         self.addr_to_id = {}  
         self.next_id = 1
         self._stop = False
+        self._done_at = None
 
     def stop(self):
         self._stop = True
+        # Wake a blocking recvfrom immediately without adding a poll interval.
+        try:
+            bound_host = self.sock.getsockname()[0]
+            wake_host = "127.0.0.1" if bound_host == "0.0.0.0" else bound_host
+            self.sock.sendto(b"", (wake_host, self.port))
+        except OSError:
+            pass
 
     def send(self, addr, kind, worker_id, task_id=0, attempt=0, values=()):
         data = encode_packet(Packet(kind, task_id, worker_id, attempt, values))
@@ -90,7 +96,7 @@ class Server:
             self.log.log("RESULT_DUP_DROPPED", tid, wid, att)
         else: 
             self.log.log("RESULT_" + status.upper(), tid, wid, att)
-        if status in ("accepted", "duplicate"):  
+        if status in ("accepted", "duplicate", "stale"):
             self.send(addr, M.ACK_RESULT, wid, tid, att)
         if status == "accepted":
             self.try_dispatch(wid)
@@ -119,16 +125,32 @@ class Server:
             self.addr_to_id.pop(w["addr"], None)
             self.log.log("WORKER_DEAD", worker_id=wid, info=f"{w['addr'][0]}:{w['addr'][1]}")
             for tid in self.manager.requeue_worker(wid):
-                self.log.log("REASSIGN", tid, wid, info="worker_dead")
+                task = self.manager.tasks[tid]
+                self.log.log("REASSIGN", tid, wid, task.attempt + 1, "worker_dead")
+        # Save old owners before TaskManager clears them during requeue.
+        owners = {w["current"]: wid for wid, w in self.workers.items()
+                  if w["current"] is not None}
         for tid in self.manager.requeue_expired():
-            owner = next((i for i, w in self.workers.items() if w["current"] == tid), "")
-            self.log.log("REASSIGN", tid, owner, info="timeout")
+            owner = owners.get(tid, "")
+            task = self.manager.tasks[tid]
+            self.log.log("REASSIGN", tid, owner, task.attempt + 1, "timeout")
             if owner != "":
-             
                 self.workers[owner]["current"] = None
                 self.workers[owner]["suspect"] = True
         for wid in list(self.workers):
             self.try_dispatch(wid)
+
+    def next_deadline_timeout(self, now=None):
+        """Seconds until the nearest task, heartbeat, or completion deadline."""
+        now = time.monotonic() if now is None else now
+        deadlines = [w["last_seen"] + self.heartbeat_timeout for w in self.workers.values()]
+        deadlines.extend(t.deadline for t in self.manager.tasks.values()
+                         if t.status.value == "RUNNING" and t.deadline > 0)
+        if self._done_at is not None:
+            deadlines.append(self._done_at + self.linger_s)
+        if not deadlines:
+            return None
+        return max(0.0, min(deadlines) - now)
 
     def handle(self, data, addr):
         try:
@@ -147,15 +169,17 @@ class Server:
     def serve(self):
         print(f"[server] listening on {self.sock.getsockname()}", flush=True)
         self.log.log("RUN_START")
-        done_at = None
         try:
-            while not self._stop:
-                if done_at is None and self.manager.finished_at is not None:
-                    done_at = time.monotonic()
+            while True:
+                if self._done_at is None and self.manager.finished_at is not None:
+                    self._done_at = time.monotonic()
                     self.log.log("RUN_END")
                     print("[server] all tasks complete:", self.manager.stats(), flush=True)
-                if done_at is not None and time.monotonic() - done_at >= self.linger_s:
+                if self._done_at is not None and time.monotonic() - self._done_at >= self.linger_s:
                     break
+                # UDP receive waits directly until the next task or heartbeat deadline;
+                # no polling thread or fixed-interval sweep is needed.
+                self.sock.settimeout(self.next_deadline_timeout())
                 try:
                     data, addr = self.sock.recvfrom(2048)
                 except socket.timeout:
@@ -163,6 +187,8 @@ class Server:
                     continue
                 except ConnectionResetError:  
                     continue
+                if self._stop and not data:
+                    break
                 self.handle(data, addr)
                 self.sweep()
         except KeyboardInterrupt:
