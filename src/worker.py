@@ -61,7 +61,7 @@ parser.add_argument("--tasks", type=int, default=1000)
 parser.add_argument("--log-dir", default="results/worker_test")
 parser.add_argument("--id", type=int, default=0)   # log-file label only
 args = parser.parse_args()
-log = EventLog(f"{args.log_dir}/worker{args.id}_events.csv")
+
 
 
 worker_id = 0
@@ -95,6 +95,8 @@ last_join = time.monotonic()
 
 heartbeat_interval = 2
 retry_interval = 0.5
+max_retry_interval = 4.0
+max_result_retries = 8
 
 pending_results = {}
 completed_calculations = {}
@@ -114,12 +116,33 @@ try:
             send_packet(worker_socket, server_address, join_packet)
             last_join = now
 
-        # Retry results waiting for ACK
-        for key, (packet, sent_at) in list(pending_results.items()):
-            if now - sent_at >= retry_interval:
+        # Retry results with exponential backoff
+        for key, entry in list(pending_results.items()):
+            packet = entry["packet"]
+            sent_at = entry["sent_at"]
+            retries = entry["retries"]
+
+            delay = min(retry_interval * (2 ** retries), max_retry_interval)
+
+            if now - sent_at >= delay:
+                if retries >= max_result_retries:
+                    log.log(
+                        "RESULT_GIVEUP",
+                        packet.task_id,
+                        worker_id,
+                        packet.attempt
+                    )
+                    del pending_results[key]
+                    print(f"Giving up result for Task {key[0]}")
+                    continue
+
                 send_packet(worker_socket, server_address, packet)
-                pending_results[key] = (packet, now)
-                print(f"Retrying result for Task {key[0]}")
+
+                entry["sent_at"] = now
+                entry["retries"] += 1
+
+                print(f"Retrying result for Task {key[0]} "
+                    f"(retry {entry['retries']}/{max_result_retries})")
 
         # Receive a UDP packet
         try:
@@ -202,7 +225,11 @@ try:
                 worker_id,
                 packet.attempt
             )
-            pending_results[key] = (result_packet, time.monotonic())
+            pending_results[key] = {
+                "packet": result_packet,
+                "sent_at": time.monotonic(),
+                "retries": 0,
+            }
 
         # Receive acknowledgment
         elif packet.kind == MessageType.ACK_RESULT and joined:
