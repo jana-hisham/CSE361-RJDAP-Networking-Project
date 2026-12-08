@@ -96,7 +96,7 @@ class Server:
             self.log.log("RESULT_DUP_DROPPED", tid, wid, att)
         else: 
             self.log.log("RESULT_" + status.upper(), tid, wid, att)
-        if status in ("accepted", "duplicate"):  
+        if status in ("accepted", "duplicate", "stale"):
             self.send(addr, M.ACK_RESULT, wid, tid, att)
         if status == "accepted":
             self.try_dispatch(wid)

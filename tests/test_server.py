@@ -210,13 +210,22 @@ class DispatchTests(ServerTestCase):
         self.assertIsNone(thief.recv_kind(M.ACK_RESULT, timeout=0.3))
         self.assertEqual(len(self.events("RESULT_ACCEPTED")), 0)
 
-    def test_stale_result_is_not_acked(self):
-        self.start()
-        a = self.client()
+    def test_stale_result_is_acked_to_stop_retries(self):
+        self.start(tasks=2, timeout_ms=300)
+        a, b = self.client(), self.client()
         a.join()
-        t = a.recv_kind(M.TASK_DISPATCH)
-        a.send(M.TASK_RESULT, t.task_id, t.attempt + 1, (42,))
-        self.assertIsNone(a.recv_kind(M.ACK_RESULT, timeout=0.3))
+        t1 = a.recv_kind(M.TASK_DISPATCH)
+        b.join()
+        t2 = b.recv_kind(M.TASK_DISPATCH)
+        b.send(M.TASK_RESULT, t2.task_id, t2.attempt, (42,))
+        self.assertIsNotNone(b.recv_kind(M.ACK_RESULT))
+        reassigned = b.recv_kind(M.TASK_DISPATCH, timeout=2.0)
+        self.assertEqual((reassigned.task_id, reassigned.attempt), (t1.task_id, t1.attempt + 1))
+
+        # A's delayed attempt 1 result arrives after the task moved to B's attempt 2.
+        a.send(M.TASK_RESULT, t1.task_id, t1.attempt, (42,))
+        ack = a.recv_kind(M.ACK_RESULT)
+        self.assertEqual((ack.task_id, ack.attempt), (t1.task_id, t1.attempt))
         self.assertEqual(len(self.events("RESULT_STALE")), 1)
 
     def test_timed_out_task_is_reassigned_to_another_worker(self):
