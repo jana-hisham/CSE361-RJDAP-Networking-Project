@@ -182,7 +182,7 @@ class Server:
                 self.sock.settimeout(self.next_deadline_timeout())
                 try:
                     data, addr = self.sock.recvfrom(2048)
-                except socket.timeout:
+                except (socket.timeout, BlockingIOError):
                     self.sweep()
                     continue
                 except ConnectionResetError:  
