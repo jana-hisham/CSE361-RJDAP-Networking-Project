@@ -1,101 +1,195 @@
 #!/usr/bin/env python3
-"""aggregate.py - reads every results/<scenario>/run<N>/ folder, applies the acceptance
-checks for that scenario, and writes:
-   results/runs.csv   one row per run (metrics + checks)
-   results/stats.csv  min / median / max per scenario and metric
-Reads the raw logs (not summary.csv), so stale or duplicate summary rows cannot matter.
-usage: python scripts/aggregate.py [--results results] [--expected 1000]
+"""plot.py - reads results/stats.csv (and results/runs.csv) and generates
+reproducible Phase 2/3 PNG charts under results/plots/ (Part 5).
+
+usage: python scripts/plot.py [--results results]
 """
-import argparse, re, sys
+import argparse
+import re
 from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from analyze import analyze
-
-MAX_SENDS_CAP = 10     # "about 8 retries" + first send: more than this = retrying forever
-METRICS = ["completion_s", "reassigned", "dups_dropped", "dup_exec",
-           "result_retx", "max_sends", "idle_mean_ms"]
+SCENARIO_ORDER = ["baseline", "crash", "loss10", "delay150"]
 
 
-def checks(scenario, m, expected):
-    c = {"all_tasks_completed": m["tasks_completed"] == expected,
-         "exactly_once": m["tasks_counted_more_than_once"] == 0}
-    if scenario == "baseline":
-        c["zero_reassignments"] = m["reassigned_task_count"] == 0
-        c["zero_duplicate_executions"] = m["duplicate_executions"] == 0
-    elif scenario == "crash":
-        c["reassigned_after_crash"] = m["reassigned_task_count"] >= 1
-    elif scenario.startswith("loss") and int(scenario[4:] or 0) >= 10:
-        c["dedup_triggered"] = m["duplicate_results_dropped"] > 0
-    elif scenario.startswith("delay"):
-        c["bounded_retransmissions"] = m["max_result_sends_per_task"] <= MAX_SENDS_CAP
-    return c
+def ordered_scenarios(scenarios):
+    present = list(dict.fromkeys(scenarios))
+    ordered = [s for s in SCENARIO_ORDER if s in present]
+    extras = sorted(s for s in present if s not in ordered)
+    return ordered + extras
 
 
-def collect(results, expected):
-    rows = []
-    for sdir in sorted(p for p in results.iterdir() if p.is_dir() and p.name != "plots"):
-        runs = sorted(sdir.glob("run*"), key=lambda p: int(re.sub(r"\D", "", p.name) or 0))
-        for rdir in runs:
-            if not (rdir / "server_events.csv").exists():
-                continue
-            try:
-                m = analyze(str(rdir), expected)
-            except Exception as e:                      # empty / broken run
-                print(f"skipping {rdir}: {e}")
-                continue
-            c = checks(sdir.name, m, expected)
-            idle = list(m["worker_idle_time_ms"].values())
-            rows.append(dict(
-                scenario=sdir.name, run=int(re.sub(r"\D", "", rdir.name) or 0),
-                completion_s=round(m["total_completion_time_s"], 3),
-                reassigned=m["reassigned_task_count"],
-                dups_dropped=m["duplicate_results_dropped"],
-                dup_exec=m["duplicate_executions"],
-                result_retx=m["result_retransmissions"],
-                max_sends=m["max_result_sends_per_task"],
-                workers_dead=m["workers_declared_dead"],
-                completed=m["tasks_completed"],
-                idle_mean_ms=round(sum(idle) / len(idle), 1) if idle else 0.0,
-                n_worker_logs=len(idle),
-                checks_passed=all(c.values()),
-                failed_checks=";".join(k for k, v in c.items() if not v)))
-    return pd.DataFrame(rows)
+def get_series(stats, scenarios, metric):
+    sub = stats[stats["metric"] == metric].set_index("scenario")
+    med, low, high = [], [], []
+    for s in scenarios:
+        if s in sub.index:
+            row = sub.loc[s]
+            m = float(row["median"])
+            med.append(m)
+            low.append(max(0.0, m - float(row["min"])))
+            high.append(max(0.0, float(row["max"]) - m))
+        else:
+            med.append(0.0)
+            low.append(0.0)
+            high.append(0.0)
+    return med, [low, high]
+
+
+def bar_with_minmax(scenarios, med, yerr, ylabel, title, out_path, color="#2b6cb0"):
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    x = range(len(scenarios))
+    bars = ax.bar(x, med, yerr=yerr, capsize=5, color=color, edgecolor="black", alpha=0.88)
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(scenarios)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    for bar, val in zip(bars, med):
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height(),
+                f"{val:.2f}" if val < 100 else f"{val:.0f}",
+                ha="center", va="bottom", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def grouped_bar(scenarios, series_list, ylabel, title, out_path):
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    n = len(series_list)
+    width = 0.72 / n
+    xs = list(range(len(scenarios)))
+    for idx, (label, med, yerr, color) in enumerate(series_list):
+        offset = (idx - (n - 1) / 2) * width
+        pos = [x + offset for x in xs]
+        bars = ax.bar(pos, med, width=width, yerr=yerr, capsize=4,
+                      label=label, color=color, edgecolor="black", alpha=0.88)
+        for bar, val in zip(bars, med):
+            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height(),
+                    f"{val:.0f}", ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(scenarios)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend()
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_loss_sweep(stats, out_path):
+    loss_points = []
+    if "baseline" in stats["scenario"].values:
+        loss_points.append((0, "baseline"))
+    for s in sorted(stats["scenario"].unique()):
+        m = re.fullmatch(r"loss(\d+)", s)
+        if m:
+            loss_points.append((int(m.group(1)), s))
+    loss_points.sort()
+    if len(loss_points) < 2:
+        return False
+
+    pcts = [p for p, _ in loss_points]
+    names = [n for _, n in loss_points]
+    reass_med, reass_err = get_series(stats, names, "reassigned")
+    dup_med, dup_err = get_series(stats, names, "dups_dropped")
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.errorbar(pcts, reass_med, yerr=reass_err, marker="o", capsize=5,
+                label="Reassigned tasks", color="#dd6b20", linewidth=2)
+    ax.errorbar(pcts, dup_med, yerr=dup_err, marker="s", capsize=5,
+                label="Duplicate results dropped", color="#3182ce", linewidth=2)
+    ax.set_xlabel("Simulated Packet Loss (%)")
+    ax.set_ylabel("Count (median with min-max)")
+    ax.set_title("Network Loss vs. Reassignments & Duplicate Suppression")
+    ax.set_xticks(pcts)
+    ax.legend()
+    ax.grid(True, linestyle="--", alpha=0.4)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default=str(ROOT / "results"))
+    args = ap.parse_args()
+
+    res = Path(args.results)
+    stats_path = res / "stats.csv"
+    if not stats_path.exists():
+        raise SystemExit(f"{stats_path} not found - run scripts/aggregate.py first")
+
+    stats = pd.read_csv(stats_path)
+    if stats.empty:
+        raise SystemExit(f"{stats_path} is empty")
+
+    plots_dir = res / "plots"
+    plots_dir.mkdir(parents=True, exist_ok=True)
+    scenarios = ordered_scenarios(stats["scenario"].tolist())
+
+    generated = []
+
+    med, yerr = get_series(stats, scenarios, "completion_s")
+    p = plots_dir / "completion_time_by_scenario.png"
+    bar_with_minmax(
+        scenarios, med, yerr,
+        ylabel="Total Completion Time (s)",
+        title="RJDAP Completion Time by Scenario (median, min-max)",
+        out_path=p, color="#2b6cb0",
+    )
+    generated.append(p)
+
+    r_med, r_err = get_series(stats, scenarios, "reassigned")
+    d_med, d_err = get_series(stats, scenarios, "dups_dropped")
+    p = plots_dir / "reassignments_and_duplicates.png"
+    grouped_bar(
+        scenarios,
+        [("Reassigned tasks", r_med, r_err, "#dd6b20"),
+         ("Duplicate results dropped", d_med, d_err, "#3182ce")],
+        ylabel="Count (median, min-max)",
+        title="Reassignments and Duplicate Suppression by Scenario",
+        out_path=p,
+    )
+    generated.append(p)
+
+    med, yerr = get_series(stats, scenarios, "idle_mean_ms")
+    p = plots_dir / "worker_idle_time.png"
+    bar_with_minmax(
+        scenarios, med, yerr,
+        ylabel="Mean Worker Idle Time (ms)",
+        title="Worker Idle Time by Scenario (median, min-max)",
+        out_path=p, color="#38a169",
+    )
+    generated.append(p)
+
+    rx_med, rx_err = get_series(stats, scenarios, "result_retx")
+    ms_med, ms_err = get_series(stats, scenarios, "max_sends")
+    p = plots_dir / "retransmissions_by_scenario.png"
+    grouped_bar(
+        scenarios,
+        [("Total result retransmissions", rx_med, rx_err, "#805ad5"),
+         ("Max sends per task", ms_med, ms_err, "#e53e3e")],
+        ylabel="Count (median, min-max)",
+        title="Result Retransmissions and Max Sends per Task",
+        out_path=p,
+    )
+    generated.append(p)
+
+    sweep_path = plots_dir / "loss_vs_reassignments.png"
+    if plot_loss_sweep(stats, sweep_path):
+        generated.append(sweep_path)
+
+    for g in generated:
+        print(f"wrote {g}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--results", default=str(ROOT / "results"))
-    ap.add_argument("--expected", type=int, default=1000)
-    a = ap.parse_args()
-    res = Path(a.results)
-    df = collect(res, a.expected)
-    if df.empty:
-        raise SystemExit("no runs found under " + str(res))
-    df.to_csv(res / "runs.csv", index=False)
-
-    stats = []
-    for scen, g in df.groupby("scenario"):
-        for met in METRICS:
-            stats.append(dict(scenario=scen, metric=met, runs=len(g), min=g[met].min(),
-                              median=g[met].median(), max=g[met].max()))
-    pd.DataFrame(stats).to_csv(res / "stats.csv", index=False)
-
-    print("\n=== median (min - max) per scenario ===")
-    for scen, g in df.groupby("scenario"):
-        print(f"\n{scen}  ({len(g)} runs)")
-        for met in METRICS:
-            print(f"  {met:14s} {g[met].median():>10.1f}  ({g[met].min():.1f} - {g[met].max():.1f})")
-
-    print("\n=== acceptance checks ===")
-    for scen, g in df.groupby("scenario"):
-        ok = int(g.checks_passed.sum())
-        bad = sorted({x for f in g.failed_checks.fillna("") for x in f.split(";") if x})
-        print(f"{scen:12s} {ok}/{len(g)} runs pass" + (f"   FAILED: {', '.join(bad)}" if bad else ""))
-    odd = df[df.n_worker_logs != 4]
-    if len(odd):
-        print("\nWARNING: runs with a worker-log count other than 4 (old files mixed in?):")
-        print(odd[["scenario", "run", "n_worker_logs"]].to_string(index=False))
-    print(f"\nwrote {res/'runs.csv'} and {res/'stats.csv'}")
+    main()

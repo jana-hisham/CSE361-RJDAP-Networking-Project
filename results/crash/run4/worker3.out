@@ -2,330 +2,330 @@ Worker 0 started!
 Server address: 127.0.0.1:9000
 WORKER_JOIN sent!
 Joined server successfully!
-Task 3 result: 487306325
-Task 3 acknowledged!
-Task 7 result: 602368641
-Task 7 acknowledged!
-Task 11 result: 717430957
-Task 11 acknowledged!
-Task 15 result: 832493273
-Task 15 acknowledged!
-Task 19 result: 947555589
-Task 19 acknowledged!
-Task 23 result: 62617898
-Task 23 acknowledged!
-Task 27 result: 177680214
-Task 27 acknowledged!
-Task 31 result: 292742530
-Task 31 acknowledged!
-Task 35 result: 407804846
-Task 35 acknowledged!
-Task 39 result: 522867162
-Task 39 acknowledged!
-Task 43 result: 637929478
-Task 43 acknowledged!
-Task 47 result: 752991794
-Task 47 acknowledged!
-Task 51 result: 868054110
-Task 51 acknowledged!
-Task 55 result: 983116426
-Task 55 acknowledged!
-Task 59 result: 98178735
-Task 59 acknowledged!
-Task 63 result: 213241051
-Task 63 acknowledged!
-Task 67 result: 328303367
-Task 67 acknowledged!
-Task 71 result: 443365683
-Task 71 acknowledged!
-Task 75 result: 558427999
-Task 75 acknowledged!
-Task 79 result: 673490315
-Task 79 acknowledged!
-Task 83 result: 788552631
-Task 83 acknowledged!
-Task 87 result: 903614947
-Task 87 acknowledged!
-Task 91 result: 18677256
-Task 91 acknowledged!
-Task 95 result: 133739572
-Task 95 acknowledged!
-Task 99 result: 248801888
-Task 99 acknowledged!
-Task 103 result: 363864204
-Task 103 acknowledged!
-Task 107 result: 478926520
-Task 107 acknowledged!
-Task 111 result: 593988836
-Task 111 acknowledged!
-Task 115 result: 709051152
-Task 115 acknowledged!
-Task 119 result: 824113468
-Task 119 acknowledged!
-Task 123 result: 939175784
-Task 123 acknowledged!
+Task 4 result: 516071904
+Task 4 acknowledged!
+Task 8 result: 631134220
+Task 8 acknowledged!
+Task 12 result: 746196536
+Task 12 acknowledged!
+Task 16 result: 861258852
+Task 16 acknowledged!
+Task 20 result: 976321168
+Task 20 acknowledged!
+Task 24 result: 91383477
+Task 24 acknowledged!
+Task 28 result: 206445793
+Task 28 acknowledged!
+Task 32 result: 321508109
+Task 32 acknowledged!
+Task 36 result: 436570425
+Task 36 acknowledged!
+Task 40 result: 551632741
+Task 40 acknowledged!
+Task 44 result: 666695057
+Task 44 acknowledged!
+Task 48 result: 781757373
+Task 48 acknowledged!
+Task 52 result: 896819689
+Task 52 acknowledged!
+Task 56 result: 11881998
+Task 56 acknowledged!
+Task 60 result: 126944314
+Task 60 acknowledged!
+Task 64 result: 242006630
+Task 64 acknowledged!
+Task 68 result: 357068946
+Task 68 acknowledged!
+Task 72 result: 472131262
+Task 72 acknowledged!
+Task 76 result: 587193578
+Task 76 acknowledged!
+Task 80 result: 702255894
+Task 80 acknowledged!
+Task 84 result: 817318210
+Task 84 acknowledged!
+Task 88 result: 932380526
+Task 88 acknowledged!
+Task 92 result: 47442835
+Task 92 acknowledged!
+Task 96 result: 162505151
+Task 96 acknowledged!
+Task 100 result: 277567467
+Task 100 acknowledged!
+Task 104 result: 392629783
+Task 104 acknowledged!
+Task 108 result: 507692099
+Task 108 acknowledged!
+Task 112 result: 622754415
+Task 112 acknowledged!
+Task 116 result: 737816731
+Task 116 acknowledged!
+Task 120 result: 852879047
+Task 120 acknowledged!
+Task 124 result: 967941363
+Task 124 acknowledged!
 Task 127 result: 54238093
 Task 127 acknowledged!
-Task 131 result: 169300409
-Task 131 acknowledged!
-Task 135 result: 284362725
-Task 135 acknowledged!
+Task 130 result: 140534830
+Task 130 acknowledged!
+Task 133 result: 226831567
+Task 133 acknowledged!
+Task 136 result: 313128304
+Task 136 acknowledged!
 Task 139 result: 399425041
 Task 139 acknowledged!
-Task 143 result: 514487357
-Task 143 acknowledged!
-Task 147 result: 629549673
-Task 147 acknowledged!
+Task 142 result: 485721778
+Task 142 acknowledged!
+Task 145 result: 572018515
+Task 145 acknowledged!
+Task 148 result: 658315252
+Task 148 acknowledged!
 Task 151 result: 744611989
 Task 151 acknowledged!
-Task 155 result: 859674305
-Task 155 acknowledged!
-Task 159 result: 974736621
-Task 159 acknowledged!
+Task 154 result: 830908726
+Task 154 acknowledged!
+Task 157 result: 917205463
+Task 157 acknowledged!
+Task 160 result: 3502193
+Task 160 acknowledged!
 Task 163 result: 89798930
 Task 163 acknowledged!
-Task 167 result: 204861246
-Task 167 acknowledged!
-Task 171 result: 319923562
-Task 171 acknowledged!
+Task 166 result: 176095667
+Task 166 acknowledged!
+Task 169 result: 262392404
+Task 169 acknowledged!
+Task 172 result: 348689141
+Task 172 acknowledged!
 Task 175 result: 434985878
 Task 175 acknowledged!
-Task 179 result: 550048194
-Task 179 acknowledged!
-Task 183 result: 665110510
-Task 183 acknowledged!
+Task 178 result: 521282615
+Task 178 acknowledged!
+Task 181 result: 607579352
+Task 181 acknowledged!
+Task 184 result: 693876089
+Task 184 acknowledged!
 Task 187 result: 780172826
 Task 187 acknowledged!
-Task 191 result: 895235142
-Task 191 acknowledged!
-Task 195 result: 10297451
-Task 195 acknowledged!
+Task 190 result: 866469563
+Task 190 acknowledged!
+Task 193 result: 952766300
+Task 193 acknowledged!
+Task 196 result: 39063030
+Task 196 acknowledged!
 Task 199 result: 125359767
 Task 199 acknowledged!
-Task 203 result: 240422083
-Task 203 acknowledged!
-Task 207 result: 355484399
-Task 207 acknowledged!
+Task 202 result: 211656504
+Task 202 acknowledged!
+Task 205 result: 297953241
+Task 205 acknowledged!
+Task 208 result: 384249978
+Task 208 acknowledged!
 Task 211 result: 470546715
 Task 211 acknowledged!
-Task 215 result: 585609031
-Task 215 acknowledged!
-Task 219 result: 700671347
-Task 219 acknowledged!
+Task 214 result: 556843452
+Task 214 acknowledged!
+Task 217 result: 643140189
+Task 217 acknowledged!
+Task 220 result: 729436926
+Task 220 acknowledged!
 Task 223 result: 815733663
 Task 223 acknowledged!
-Task 227 result: 930795979
-Task 227 acknowledged!
-Task 231 result: 45858288
-Task 231 acknowledged!
+Task 226 result: 902030400
+Task 226 acknowledged!
+Task 229 result: 988327137
+Task 229 acknowledged!
+Task 232 result: 74623867
+Task 232 acknowledged!
 Task 235 result: 160920604
 Task 235 acknowledged!
-Task 239 result: 275982920
-Task 239 acknowledged!
-Task 243 result: 391045236
-Task 243 acknowledged!
+Task 238 result: 247217341
+Task 238 acknowledged!
+Task 241 result: 333514078
+Task 241 acknowledged!
+Task 244 result: 419810815
+Task 244 acknowledged!
 Task 247 result: 506107552
 Task 247 acknowledged!
-Task 251 result: 621169868
-Task 251 acknowledged!
-Task 255 result: 736232184
-Task 255 acknowledged!
+Task 250 result: 592404289
+Task 250 acknowledged!
+Task 253 result: 678701026
+Task 253 acknowledged!
+Task 256 result: 764997763
+Task 256 acknowledged!
 Task 259 result: 851294500
 Task 259 acknowledged!
-Task 263 result: 966356816
-Task 263 acknowledged!
-Task 267 result: 81419125
-Task 267 acknowledged!
+Task 262 result: 937591237
+Task 262 acknowledged!
+Task 265 result: 23887967
+Task 265 acknowledged!
+Task 268 result: 110184704
+Task 268 acknowledged!
 Task 271 result: 196481441
 Task 271 acknowledged!
-Task 275 result: 311543757
-Task 275 acknowledged!
-Task 279 result: 426606073
-Task 279 acknowledged!
+Task 274 result: 282778178
+Task 274 acknowledged!
+Task 277 result: 369074915
+Task 277 acknowledged!
+Task 280 result: 455371652
+Task 280 acknowledged!
 Task 283 result: 541668389
 Task 283 acknowledged!
-Task 287 result: 656730705
-Task 287 acknowledged!
-Task 291 result: 771793021
-Task 291 acknowledged!
-Task 295 result: 886855337
-Task 295 acknowledged!
-Task 299 result: 1917646
-Task 299 acknowledged!
+Task 286 result: 627965126
+Task 286 acknowledged!
+Task 289 result: 714261863
+Task 289 acknowledged!
+Task 292 result: 800558600
+Task 292 acknowledged!
+Task 294 result: 858089758
+Task 294 acknowledged!
+Task 297 result: 944386495
+Task 297 acknowledged!
+Task 300 result: 30683225
+Worker 3: Heartbeat sent!
+Task 300 acknowledged!
 Task 303 result: 116979962
 Task 303 acknowledged!
-Task 307 result: 232042278
-Task 307 acknowledged!
-Task 311 result: 347104594
-Task 311 acknowledged!
+Task 306 result: 203276699
+Task 306 acknowledged!
+Task 309 result: 289573436
+Task 309 acknowledged!
+Task 312 result: 375870173
+Task 312 acknowledged!
 Task 315 result: 462166910
 Task 315 acknowledged!
-Task 319 result: 577229226
-Task 319 acknowledged!
-Task 323 result: 692291542
-Task 323 acknowledged!
+Task 318 result: 548463647
+Task 318 acknowledged!
+Task 321 result: 634760384
+Task 321 acknowledged!
+Task 324 result: 721057121
+Task 324 acknowledged!
 Task 327 result: 807353858
 Task 327 acknowledged!
-Task 331 result: 922416174
-Task 331 acknowledged!
-Task 335 result: 37478483
-Task 335 acknowledged!
+Task 330 result: 893650595
+Task 330 acknowledged!
+Task 333 result: 979947332
+Task 333 acknowledged!
+Task 336 result: 66244062
+Task 336 acknowledged!
 Task 339 result: 152540799
 Task 339 acknowledged!
-Task 343 result: 267603115
-Task 343 acknowledged!
-Task 347 result: 382665431
-Task 347 acknowledged!
+Task 342 result: 238837536
+Task 342 acknowledged!
+Task 345 result: 325134273
+Task 345 acknowledged!
+Task 348 result: 411431010
+Task 348 acknowledged!
 Task 351 result: 497727747
 Task 351 acknowledged!
-Task 355 result: 612790063
-Task 355 acknowledged!
-Task 359 result: 727852379
-Task 359 acknowledged!
+Task 354 result: 584024484
+Task 354 acknowledged!
+Task 357 result: 670321221
+Task 357 acknowledged!
+Task 360 result: 756617958
+Task 360 acknowledged!
 Task 363 result: 842914695
 Task 363 acknowledged!
-Task 367 result: 957977011
-Task 367 acknowledged!
-Task 371 result: 73039320
-Task 371 acknowledged!
+Task 366 result: 929211432
+Task 366 acknowledged!
+Task 369 result: 15508162
+Task 369 acknowledged!
+Task 372 result: 101804899
+Task 372 acknowledged!
 Task 375 result: 188101636
 Task 375 acknowledged!
-Task 379 result: 303163952
-Task 379 acknowledged!
-Task 383 result: 418226268
-Task 383 acknowledged!
+Task 378 result: 274398373
+Task 378 acknowledged!
+Task 381 result: 360695110
+Task 381 acknowledged!
+Task 384 result: 446991847
+Task 384 acknowledged!
 Task 387 result: 533288584
 Task 387 acknowledged!
-Task 391 result: 648350900
-Task 391 acknowledged!
-Task 395 result: 763413216
-Task 395 acknowledged!
+Task 390 result: 619585321
+Task 390 acknowledged!
+Task 393 result: 705882058
+Task 393 acknowledged!
+Task 396 result: 792178795
+Task 396 acknowledged!
 Task 399 result: 878475532
 Task 399 acknowledged!
-Task 403 result: 993537848
-Task 403 acknowledged!
-Task 407 result: 108600157
-Task 407 acknowledged!
+Task 402 result: 964772269
+Task 402 acknowledged!
+Task 405 result: 51068999
+Task 405 acknowledged!
+Task 408 result: 137365736
+Task 408 acknowledged!
 Task 411 result: 223662473
 Task 411 acknowledged!
-Task 415 result: 338724789
-Task 415 acknowledged!
-Task 419 result: 453787105
-Task 419 acknowledged!
+Task 414 result: 309959210
+Task 414 acknowledged!
+Task 417 result: 396255947
+Task 417 acknowledged!
+Task 420 result: 482552684
+Task 420 acknowledged!
 Task 423 result: 568849421
 Task 423 acknowledged!
-Task 427 result: 683911737
-Task 427 acknowledged!
-Task 431 result: 798974053
-Task 431 acknowledged!
+Task 426 result: 655146158
+Task 426 acknowledged!
+Task 429 result: 741442895
+Task 429 acknowledged!
+Task 432 result: 827739632
+Task 432 acknowledged!
 Task 435 result: 914036369
 Task 435 acknowledged!
-Task 439 result: 29098678
-Task 439 acknowledged!
-Task 443 result: 144160994
-Task 443 acknowledged!
+Task 438 result: 333099
+Task 438 acknowledged!
+Task 441 result: 86629836
+Task 441 acknowledged!
+Task 444 result: 172926573
+Task 444 acknowledged!
 Task 447 result: 259223310
 Task 447 acknowledged!
-Task 451 result: 374285626
-Task 451 acknowledged!
-Task 455 result: 489347942
-Task 455 acknowledged!
+Task 450 result: 345520047
+Task 450 acknowledged!
+Task 453 result: 431816784
+Task 453 acknowledged!
+Task 456 result: 518113521
+Task 456 acknowledged!
 Task 459 result: 604410258
 Task 459 acknowledged!
-Task 463 result: 719472574
-Task 463 acknowledged!
-Task 467 result: 834534890
-Task 467 acknowledged!
+Task 462 result: 690706995
+Task 462 acknowledged!
+Task 465 result: 777003732
+Task 465 acknowledged!
+Task 468 result: 863300469
+Task 468 acknowledged!
 Task 471 result: 949597206
 Task 471 acknowledged!
-Task 475 result: 64659515
-Task 475 acknowledged!
-Task 479 result: 179721831
-Task 479 acknowledged!
+Task 474 result: 35893936
+Task 474 acknowledged!
+Task 477 result: 122190673
+Task 477 acknowledged!
+Task 480 result: 208487410
+Task 480 acknowledged!
 Task 483 result: 294784147
 Task 483 acknowledged!
-Task 487 result: 409846463
-Task 487 acknowledged!
-Task 491 result: 524908779
-Task 491 acknowledged!
+Task 486 result: 381080884
+Task 486 acknowledged!
+Task 489 result: 467377621
+Task 489 acknowledged!
+Task 492 result: 553674358
+Task 492 acknowledged!
 Task 495 result: 639971095
 Task 495 acknowledged!
-Task 499 result: 755033411
-Task 499 acknowledged!
-Task 503 result: 870095727
-Task 503 acknowledged!
+Task 498 result: 726267832
+Task 498 acknowledged!
+Task 501 result: 812564569
+Task 501 acknowledged!
+Task 504 result: 898861306
+Task 504 acknowledged!
 Task 507 result: 985158043
 Task 507 acknowledged!
-Task 511 result: 100220352
-Task 511 acknowledged!
-Task 515 result: 215282668
-Task 515 acknowledged!
+Task 510 result: 71454773
+Task 510 acknowledged!
+Task 513 result: 157751510
+Task 513 acknowledged!
+Task 516 result: 244048247
+Task 516 acknowledged!
 Task 519 result: 330344984
 Task 519 acknowledged!
-Task 523 result: 445407300
-Task 523 acknowledged!
-Task 527 result: 560469616
-Task 527 acknowledged!
-Task 530 result: 646766353
-Task 530 acknowledged!
-Task 533 result: 733063090
-Task 533 acknowledged!
-Task 536 result: 819359827
-Task 536 acknowledged!
-Task 539 result: 905656564
-Task 539 acknowledged!
-Task 542 result: 991953301
-Task 542 acknowledged!
-Task 545 result: 78250031
-Task 545 acknowledged!
-Task 548 result: 164546768
-Task 548 acknowledged!
-Task 551 result: 250843505
-Task 551 acknowledged!
-Task 554 result: 337140242
-Task 554 acknowledged!
-Task 557 result: 423436979
-Task 557 acknowledged!
-Task 560 result: 509733716
-Task 560 acknowledged!
-Task 563 result: 596030453
-Task 563 acknowledged!
-Task 566 result: 682327190
-Task 566 acknowledged!
-Task 569 result: 768623927
-Task 569 acknowledged!
-Task 572 result: 854920664
-Task 572 acknowledged!
-Task 575 result: 941217401
-Task 575 acknowledged!
-Task 578 result: 27514131
-Task 578 acknowledged!
-Task 581 result: 113810868
-Task 581 acknowledged!
-Task 584 result: 200107605
-Task 584 acknowledged!
-Task 587 result: 286404342
-Task 587 acknowledged!
-Task 590 result: 372701079
-Task 590 acknowledged!
-Task 593 result: 458997816
-Task 593 acknowledged!
-Task 596 result: 545294553
-Task 596 acknowledged!
-Task 599 result: 631591290
-Task 599 acknowledged!
-Task 602 result: 717888027
-Task 602 acknowledged!
-Task 605 result: 804184764
-Task 605 acknowledged!
-Task 608 result: 890481501
-Task 608 acknowledged!
-Task 611 result: 976778238
-Task 611 acknowledged!
-Task 614 result: 63074968
-Task 614 acknowledged!
-Task 617 result: 149371705
-Task 617 acknowledged!
-Task 620 result: 235668442
-Task 620 acknowledged!
-Task 623 result: 321965179

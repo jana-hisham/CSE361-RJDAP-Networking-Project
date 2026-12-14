@@ -23,13 +23,23 @@ def analyze(d, expected_tasks=1000):
         w = pd.read_csv(f)
         if w.empty:
             continue
+        joined = w[w.event == "WORKER_JOINED"]
+        ids = pd.to_numeric(joined["worker_id"], errors="coerce").dropna()
+        ids = ids[ids > 0]
+        if ids.empty:
+            all_ids = pd.to_numeric(w["worker_id"], errors="coerce").dropna()
+            ids = all_ids[all_ids > 0]
+        key = int(ids.iloc[-1]) if not ids.empty else label
+
         e = w[w.event == "EXEC"]
         execs.append(e)
         dur = w[w.event == "EXEC_DURATION_MS"]
-        src = dur if len(dur) else e
-        busy_s = pd.to_numeric(src["info"], errors="coerce").sum() / 1000.0
-        life = m["total_completion_time_s"]
-        idle[label] = float(round((life - busy_s) * 1000, 1))
+        if len(dur):
+            busy_s = pd.to_numeric(dur["info"], errors="coerce").sum() / 1000.0
+            life = m["total_completion_time_s"]
+            idle[key] = float(round((life - busy_s) * 1000, 1))
+        else:
+            idle[key] = None
         tx_results.append(w[(w.event == "PKT_TX") &
                             (w["info"].astype(str).str.contains("type=TASK_RESULT"))])
     m["worker_idle_time_ms"] = idle

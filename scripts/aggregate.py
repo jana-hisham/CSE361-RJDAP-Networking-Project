@@ -47,7 +47,8 @@ def collect(results, expected):
                 print(f"skipping {rdir}: {e}")
                 continue
             c = checks(sdir.name, m, expected)
-            idle = list(m["worker_idle_time_ms"].values())
+            idle_all = m["worker_idle_time_ms"]
+            idle = [v for v in idle_all.values() if v is not None]
             rows.append(dict(
                 scenario=sdir.name, run=int(re.sub(r"\D", "", rdir.name) or 0),
                 completion_s=round(m["total_completion_time_s"], 3),
@@ -59,7 +60,7 @@ def collect(results, expected):
                 workers_dead=m["workers_declared_dead"],
                 completed=m["tasks_completed"],
                 idle_mean_ms=round(sum(idle) / len(idle), 1) if idle else 0.0,
-                n_worker_logs=len(idle),
+                n_worker_logs=len(idle_all),
                 checks_passed=all(c.values()),
                 failed_checks=";".join(k for k, v in c.items() if not v)))
     return pd.DataFrame(rows)
