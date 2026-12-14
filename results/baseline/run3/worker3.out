@@ -2,8 +2,8 @@ Worker 0 started!
 Server address: 127.0.0.1:9000
 WORKER_JOIN sent!
 Joined server successfully!
-Task 4 result: 516071904
-Task 4 acknowledged!
+Task 1 result: 429775167
+Task 1 acknowledged!
 Task 8 result: 631134220
 Task 8 acknowledged!
 Task 12 result: 746196536
@@ -163,7 +163,6 @@ Task 316 acknowledged!
 Task 320 result: 605994805
 Task 320 acknowledged!
 Task 324 result: 721057121
-Worker 3: Heartbeat sent!
 Task 324 acknowledged!
 Task 328 result: 836119437
 Task 328 acknowledged!
@@ -256,7 +255,6 @@ Task 500 acknowledged!
 Task 504 result: 898861306
 Task 504 acknowledged!
 Task 508 result: 13923615
-Worker 3: Heartbeat sent!
 Task 508 acknowledged!
 Task 512 result: 128985931
 Task 512 acknowledged!
@@ -329,3 +327,5 @@ Task 644 acknowledged!
 Task 648 result: 41104647
 Task 648 acknowledged!
 Task 652 result: 156166963
+Task 652 acknowledged!
+Task 656 result: 271229279

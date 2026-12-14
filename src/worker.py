@@ -94,7 +94,7 @@ print("WORKER_JOIN sent!")
 joined = False
 last_join = time.monotonic()
 
-heartbeat_interval = 2
+heartbeat_interval = 0.4
 retry_interval = 0.5
 max_retry_interval = 4.0
 max_result_retries = 8

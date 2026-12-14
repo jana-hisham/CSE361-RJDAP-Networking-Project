@@ -2,36 +2,36 @@ Worker 0 started!
 Server address: 127.0.0.1:9000
 WORKER_JOIN sent!
 Joined server successfully!
-Task 3 result: 487306325
-Task 3 acknowledged!
-Task 7 result: 602368641
-Task 7 acknowledged!
-Task 11 result: 717430957
-Task 11 acknowledged!
-Task 15 result: 832493273
-Task 15 acknowledged!
-Task 19 result: 947555589
-Task 19 acknowledged!
-Task 23 result: 62617898
-Task 23 acknowledged!
-Task 27 result: 177680214
-Task 27 acknowledged!
-Task 31 result: 292742530
-Task 31 acknowledged!
-Task 35 result: 407804846
-Task 35 acknowledged!
-Task 39 result: 522867162
-Task 39 acknowledged!
-Task 43 result: 637929478
-Task 43 acknowledged!
-Task 47 result: 752991794
-Task 47 acknowledged!
-Task 51 result: 868054110
-Task 51 acknowledged!
-Task 55 result: 983116426
-Task 55 acknowledged!
-Task 59 result: 98178735
-Task 59 acknowledged!
+Task 4 result: 516071904
+Task 4 acknowledged!
+Task 6 result: 573603062
+Task 6 acknowledged!
+Task 10 result: 688665378
+Task 10 acknowledged!
+Task 14 result: 803727694
+Task 14 acknowledged!
+Task 18 result: 918790010
+Task 18 acknowledged!
+Task 22 result: 33852319
+Task 22 acknowledged!
+Task 26 result: 148914635
+Task 26 acknowledged!
+Task 30 result: 263976951
+Task 30 acknowledged!
+Task 34 result: 379039267
+Task 34 acknowledged!
+Task 38 result: 494101583
+Task 38 acknowledged!
+Task 42 result: 609163899
+Task 42 acknowledged!
+Task 46 result: 724226215
+Task 46 acknowledged!
+Task 50 result: 839288531
+Task 50 acknowledged!
+Task 54 result: 954350847
+Task 54 acknowledged!
+Task 58 result: 69413156
+Task 58 acknowledged!
 Task 62 result: 184475472
 Task 62 acknowledged!
 Task 66 result: 299537788
@@ -161,7 +161,6 @@ Task 310 acknowledged!
 Task 314 result: 433401331
 Task 314 acknowledged!
 Task 318 result: 548463647
-Worker 2: Heartbeat sent!
 Task 318 acknowledged!
 Task 322 result: 663525963
 Task 322 acknowledged!
@@ -256,7 +255,6 @@ Task 498 acknowledged!
 Task 502 result: 841330148
 Task 502 acknowledged!
 Task 506 result: 956392464
-Worker 2: Heartbeat sent!
 Task 506 acknowledged!
 Task 510 result: 71454773
 Task 510 acknowledged!
@@ -329,3 +327,5 @@ Task 642 acknowledged!
 Task 646 result: 983573496
 Task 646 acknowledged!
 Task 650 result: 98635805
+Task 650 acknowledged!
+Task 654 result: 213698121
