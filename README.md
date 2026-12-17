@@ -73,6 +73,7 @@ including the header.
 | 4 | TASK_RESULT | Worker to Server |
 | 5 | ACK_RESULT | Server to Worker |
 | 6 | JOIN_ACCEPT | Server to Worker |
+| 7 | TASK_FRAGMENT | Server to Worker |
 
 ### Encoding and Validation
 
@@ -127,7 +128,7 @@ python src/server.py --port 9000 --tasks 1000 --log-dir results/video_demo --min
 | --port | 9000 | UDP listening port |
 | --tasks | 1000 | Number of tasks |
 | --timeout-ms | 200 | Task timeout in milliseconds |
-| --heartbeat-timeout | 6.0 | Worker failure timeout in seconds |
+| --heartbeat-timeout | 1.5 | Worker failure timeout in seconds |
 | --min-workers | 1 | Minimum workers before dispatch |
 | --log-dir | Required | Output directory |
 
@@ -177,7 +178,7 @@ and become available for reassignment.
 |---|---|
 | accepted | Store result and send ACK_RESULT |
 | duplicate | Drop duplicate and resend ACK_RESULT |
-| stale | Log outdated result |
+| stale | Log outdated result and send ACK_RESULT to stop retries |
 | unknown | Log unknown task result |
 
 Invalid packets are ignored and recorded in the server log.
@@ -744,38 +745,31 @@ network impairment experiments are evaluated separately.
 
 ### Full-Scale Network Impairment Experiments
 
-In addition to the smaller automated integration tests, full-scale experiments were conducted using Linux WSL and `tc/netem`, with one UDP server, four workers, and 1,000 tasks.
+Full-scale experiments were executed in Linux using `tc/netem` with one UDP server, four workers, and 1,000 tasks per run (**5 runs per scenario**, deterministic seeds `43..47`, `tcpdump` packet captures on runs 1–2):
 
-| Scenario | Tasks Completed | Completion Time | Duplicate Executions | Result |
-|---|---|---|---|---|
-| 10% Packet Loss | 1,000/1,000 | 4.25 s | 0 | PASS |
-| 150 ms Server-Outbound Delay | 1,000/1,000 | 4.91 s | 0 | PASS |
+| Scenario | Runs Passed | Completion Time (min / med / max) | Reassigned (med) | Dups Dropped (med) | Max Sends / Task |
+|---|---:|---|---:|---:|---:|
+| `baseline` | **5/5** | 0.177 / **0.186** / 0.188 s | 0 | 0 | 1 |
+| `crash` | **5/5** | 4.689 / **10.782** / 11.958 s | 1 | 0 | 1–2 |
+| `loss10` | **5/5** | 21.612 / **25.525** / 31.302 s | 264 | 117 | 6–10 |
+| `delay150` | **5/5** | 41.275 / **41.358** / 41.838 s | 8 | 0 | 2–3 |
 
-Both experiments completed successfully with zero task reassignments and zero duplicate executions. The separate duplicate-result server unit test also passed. The 10% loss run itself recorded zero duplicate results dropped.
+Across all **20/20 passing runs**, 1,000/1,000 tasks completed with **0 tasks counted more than once** (strict exactly-once accounting).
 
-**Run 10% packet loss (Linux/WSL):**
-
-```bash
-sudo bash scripts/netem_apply.sh loss10 lo
-python3 scripts/run_baseline.py --scenario loss10 --run 1 --tasks 1000
-sudo bash scripts/netem_clear.sh lo
-```
-
-**Run 150 ms server-outbound delay:**
+**Run the full automated Phase 2 suite (Linux / WSL2 / Docker):**
 
 ```bash
-sudo bash scripts/netem_apply.sh delay150 lo
-python3 scripts/run_baseline.py --scenario delay150 --run 1 --tasks 1000
-sudo bash scripts/netem_clear.sh lo
+sudo bash scripts/run_experiments.sh 5 9000 42
 ```
 
-The delay affects server-originated traffic rather than ACK packets exclusively. The analyzer requires the Python dependencies listed in `requirements.txt`.
+This runs all 4 scenarios (`baseline`, `crash`, `loss10`, `delay150`), aggregates `results/runs.csv` and `results/stats.csv` (min/median/max), and generates plots under `results/plots/`.
 
 **Saved evidence:**
-- `results/loss10/run1/` — metrics, server and worker event CSVs, and terminal logs.
-- `results/delay150/run1/` — metrics, server and worker event CSVs, and terminal logs.
-
-The worker's existing unit-test suite also passed all 10 tests. Packet captures are not included in these two experiment directories.
+- `results/<scenario>/run1..run5/` — `server_events.csv`, `worker_*_events.csv`, `metrics.txt`, and terminal logs.
+- `results/<scenario>/run1..run2/capture.pcap` — packet captures for all 4 scenarios.
+- `results/runs.csv` & `results/stats.csv` — per-run metrics and aggregated min/median/max summaries.
+- `results/plots/` — PNG charts (`completion_time_by_scenario.png`, `reassignments_and_duplicates.png`, `worker_idle_time.png`, `retransmissions_by_scenario.png`, `loss_vs_reassignments.png`).
+- `MINI-RFC.md` — unified Phase 2 Mini-RFC (Sections 1–7).
 ---
 
 ## Complete Automated Test Suite
@@ -828,22 +822,11 @@ CSE361-RJDAP-Networking-Project/
 
 ## Current Limitations
 
-- UDP does not provide built-in reliable delivery.
-- Task execution may occur more than once.
-- Result accounting is performed at most once.
-- Stale and unknown results are not acknowledged
-  by the current server implementation.
-- The default task timeout may require adjustment
-  under high-delay network conditions.
-- CRC32 provides corruption detection but not security.
-- Fragmentation and reassembly require final verification.
-- Adaptive timeout and previous-worker exclusion are
-  not implemented in the reviewed Task Manager.
-- The server REASSIGN log event and analyzer must be
-  aligned with the corrected reassignment counter.
-- Full-scale network impairment experiments and
-  complete test-suite verification remain separate
-  from individual Task Manager testing.
+- UDP does not provide built-in reliable delivery; task execution may occur more than once under loss/timeout, though result accounting is strictly **exactly-once** (at most once stored).
+- `src/rto.py` (`AdaptiveTimeout`) is implemented and unit-tested, but `src/server.py` currently uses the static `--timeout-ms 200` dispatch timeout.
+- `TASK_FRAGMENT` framing (`src/protocol.py`) and worker reassembly (`src/worker.py`) are implemented; default range-hash tasks fit inside a single 24-byte `TASK_DISPATCH`, so server-side fragmented dispatch is not yet exercised by default.
+- CRC32 provides accidental corruption detection only (no encryption or authentication).
+- The central Command Hub is a single point of failure.
 
 ## Project Phases
 
