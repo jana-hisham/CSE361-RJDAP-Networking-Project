@@ -1,4 +1,4 @@
-# Mini-RFC: RJDAP — Reliable Job Dispatch & Aggregation Protocol (v1)
+       # Mini-RFC: RJDAP — Reliable Job Dispatch & Aggregation Protocol (v1)
 
 **Course:** CSE361 — Computer Networks Major Task (Fall 2026)  
 **Project:** Project 2 — RJDAP (Distributed Fleet Defense)  
