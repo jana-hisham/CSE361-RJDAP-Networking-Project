@@ -8,7 +8,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # repo root
 
 from eventlog import EventLog
-from protocol import MessageType as M, Packet, decode_packet, encode_packet
+from protocol import MessageType as M, Packet, decode_packet, encode_packet, fragment
 
 try:
     from task_manager import TaskManager     
@@ -22,7 +22,8 @@ LINGER_S = 1.0
 class Server:
     def __init__(self, host="0.0.0.0", port=9000, tasks=1000, timeout_ms=200,
                  log_dir="results", heartbeat_timeout=HEARTBEAT_TIMEOUT_S,
-                 min_workers=1, linger_s=LINGER_S, adaptive_rto=False):
+                 min_workers=1, linger_s=LINGER_S, adaptive_rto=False,
+                 fragment_size=0):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind((host, port))
         self.port = self.sock.getsockname()[1]
@@ -32,6 +33,7 @@ class Server:
         self.heartbeat_timeout = heartbeat_timeout
         self.min_workers = min_workers   
         self.linger_s = linger_s
+        self.fragment_size = fragment_size  # 0 = plain TASK_DISPATCH
         self.started = False
         self.workers = {}    
         self.addr_to_id = {}  
@@ -115,8 +117,24 @@ class Server:
             return
         w["current"] = task["task_id"]
         self.log.log("DISPATCH", task["task_id"], wid, task["attempt"])
-        self.send(w["addr"], M.TASK_DISPATCH, wid, task["task_id"], task["attempt"],
-                  (task["start"], task["end"]))
+        # CHANGED: dispatch now goes through send_dispatch().
+        self.send_dispatch(w["addr"], wid, task)
+
+    # NEW: sends one task, either as TASK_DISPATCH or as TASK_FRAGMENTs.
+    def send_dispatch(self, addr, wid, task):
+        tid, att = task["task_id"], task["attempt"]
+        values = (task["start"], task["end"])
+        if not self.fragment_size:
+            self.send(addr, M.TASK_DISPATCH, wid, tid, att, values)
+            return
+        # The worker expects exactly 8 reassembled bytes: "!ii" = (start, end).
+        packet = Packet(M.TASK_DISPATCH, tid, wid, att, values)
+        datagrams = fragment(packet, payload=struct.pack("!ii", *values),
+                             chunk_size=self.fragment_size)
+        for i, data in enumerate(datagrams, start=1):
+            self.sock.sendto(data, addr)
+            self.log.tx(M.TASK_FRAGMENT.name, len(data), tid, wid, att,
+                        frag=f"{i}/{len(datagrams)}")
 
     def sweep(self):
         now = time.monotonic()
@@ -211,6 +229,10 @@ if __name__ == "__main__":
     ap.add_argument("--min-workers", type=int, default=1)
     ap.add_argument("--adaptive-rto", action="store_true",
                     help="enable RFC 6298 AdaptiveTimeout dispatch estimator")
+    ap.add_argument("--fragment-size", type=int, default=0,
+                    help="split each dispatch into TASK_FRAGMENTs of N bytes (0 = off)")
     a = ap.parse_args()
     Server(a.host, a.port, a.tasks, a.timeout_ms, a.log_dir,
-           a.heartbeat_timeout, a.min_workers, adaptive_rto=a.adaptive_rto).serve()
+           a.heartbeat_timeout, a.min_workers,
+           adaptive_rto=a.adaptive_rto,
+           fragment_size=a.fragment_size).serve()

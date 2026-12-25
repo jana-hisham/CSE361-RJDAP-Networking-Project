@@ -53,6 +53,7 @@ def validate_ids(packet: Packet) -> None:
         raise ValueError("Invalid IDs for this message type")
 
 
+
 def validate_fragment(index: int, count: int, chunk: bytes) -> None:
     if not 1 <= index <= count <= MAX_FRAGMENT_COUNT:
         raise ValueError("Invalid fragment number or count")
@@ -105,8 +106,12 @@ def decode_packet(data: bytes) -> Packet:
     validate_ids(packet)
     return packet
 
-
-def fragment(dispatch: Packet, *, payload: bytes | None = None) -> list[bytes]:
+def fragment(dispatch: Packet, *, payload: bytes | None = None,
+             chunk_size: int = MAX_FRAGMENT_DATA) -> list[bytes]:
+    # NEW: chunk_size = max data bytes per fragment.
+    # Why: our payload is only 8 bytes, so with the fixed 492-byte limit it
+    # would always fit in one fragment. A smaller value forces a real split.
+    # The default keeps the old behaviour for existing callers and tests.
     """Encode a dispatch as datagrams. An explicit payload uses fragment framing.
 
     With no explicit payload, use the existing two-integer dispatch format.
@@ -117,13 +122,23 @@ def fragment(dispatch: Packet, *, payload: bytes | None = None) -> list[bytes]:
     if payload is None:
         return [encode_packet(dispatch)]
 
-    count = (len(payload) + MAX_FRAGMENT_DATA - 1) // MAX_FRAGMENT_DATA
+    # NEW: reject invalid sizes.
+    # Why: 0 would divide by zero, and more than 492 would exceed the
+    # 512-byte packet limit.
+    if not 1 <= chunk_size <= MAX_FRAGMENT_DATA:
+        raise ValueError("Invalid fragment chunk size")
+
+    # CHANGED: MAX_FRAGMENT_DATA -> chunk_size (ceiling division).
+    # Example: 8 bytes with chunk_size=4 gives 2 fragments.
+    count = (len(payload) + chunk_size - 1) // chunk_size
     if not 1 <= count <= MAX_FRAGMENT_COUNT:
         raise ValueError("Invalid payload size for fragmentation")
 
     datagrams = []
-    for index, offset in enumerate(range(0, len(payload), MAX_FRAGMENT_DATA), start=1):
-        chunk = payload[offset:offset + MAX_FRAGMENT_DATA]
+    # CHANGED: the step and the slice use chunk_size too.
+    # Why: they must match `count`, otherwise the fragment numbers are wrong.
+    for index, offset in enumerate(range(0, len(payload), chunk_size), start=1):
+        chunk = payload[offset:offset + chunk_size]
         packet = Packet(
             MessageType.TASK_FRAGMENT, dispatch.task_id, dispatch.worker_id,
             dispatch.attempt, (index, count, chunk),
