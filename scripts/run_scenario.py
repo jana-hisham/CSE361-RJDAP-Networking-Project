@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def find_workers():
     """PIDs of running worker processes (Linux /proc)."""
+    if not os.path.isdir("/proc"):
+        return []
     pids = []
     for d in os.listdir("/proc"):
         if d.isdigit():

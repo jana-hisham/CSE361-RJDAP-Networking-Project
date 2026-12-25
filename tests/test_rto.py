@@ -50,3 +50,20 @@ class AdaptiveTimeoutTests(unittest.TestCase):
             timer.timeout_ms(0)
         with self.assertRaises(ValueError):
             timer.observe(attempt=1, elapsed_ms=1, compute_ms=2)
+
+
+class TaskManagerAdaptiveRtoTests(unittest.TestCase):
+    def test_adaptive_rto_updates_on_first_attempt_and_backs_off(self):
+        from task_manager import TaskManager
+        tm = TaskManager(count=5, timeout_ms=200, adaptive_rto=True)
+        t1 = tm.assign(1)
+        self.assertIsNotNone(tm.rto)
+        self.assertEqual(tm.complete(t1["task_id"], 1, t1["attempt"], 42), "accepted")
+        self.assertIsNotNone(tm.rto.srtt)
+        # Re-attempting a task applies exponential backoff via AdaptiveTimeout.
+        self.assertEqual(tm.rto.timeout_ms(2), tm.rto.timeout_ms(1) * 2)
+
+    def test_static_timeout_leaves_rto_disabled(self):
+        from task_manager import TaskManager
+        tm = TaskManager(count=5, timeout_ms=200, adaptive_rto=False)
+        self.assertIsNone(tm.rto)

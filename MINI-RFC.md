@@ -1,8 +1,8 @@
-       # Mini-RFC: RJDAP — Reliable Job Dispatch & Aggregation Protocol (v1)
+# Mini-RFC: RJDAP — Reliable Job Dispatch & Aggregation Protocol (v1)
 
 **Course:** CSE361 — Computer Networks Major Task (Fall 2026)  
 **Project:** Project 2 — RJDAP (Distributed Fleet Defense)  
-**Phase:** Phase 2 — Feature Completion & Tests  
+**Phase:** Phase 3 — Final Specification, Report & Presentation  
 **Protocol Version:** `1` (`0x01`)  
 **Transport:** UDP (default server port `9000`)  
 
@@ -275,10 +275,14 @@ sudo tc qdisc del dev lo root
 
 **Automated Execution:**
 ```bash
+# Single Appendix B test (timestamp + seed output dir, optional netem + pcap)
+sudo bash ./run_experiment.sh loss10 43 9000
+
+# Full 4-scenario x 5-run benchmark suite (20 runs + CSV aggregation + plots)
 sudo bash scripts/run_experiments.sh 5 9000 42
 ```
 
-### 6.5 Phase 2 Verification Summary (20/20 Runs Passing)
+### 6.5 Experimental Verification Summary (20/20 Runs Passing)
 
 | Scenario | Pass | Completion Time (min / med / max) | Reassigned (med) | Dups Dropped (med) | Max Sends / Task |
 |---|---:|---|---:|---:|---:|
@@ -343,13 +347,17 @@ Frame  Rel.Time    Src->Dst      Len  MsgType        Task  Worker  Att  16-Byte 
 
 ---
 
-## 8. Limitations & Future Work *(Preview for Phase 3)*
-- **Adaptive Timeout Integration:** `src/rto.py` (`AdaptiveTimeout`) is implemented and unit-tested, but `src/server.py` currently runs with a static `--timeout-ms 200` timeout; wiring compute-time reporting into `TASK_RESULT` will enable dynamic RTO in Phase 3.
-- **Server-Side Fragment Dispatch:** `TASK_FRAGMENT` encoding/decoding (`src/protocol.py`) and worker reassembly (`src/worker.py`) are implemented, while the default range-hash tasks fit in 8 bytes (`TASK_DISPATCH`). Adding an explicit fragmented-task dispatch flag and fragment-expiry timer will complete end-to-end testing of large payloads.
-- **Security & Single Point of Failure:** CRC32 protects against random bit errors only (not spoofing/tampering), and the central Command Hub is a single point of failure.
+## 8. Limitations & Future Work
+
+1. **At-Least-Once Execution vs. Exactly-Once Accounting:** Because UDP is unreliable, a lost `ACK_RESULT` or premature dispatch timeout can cause a task to be executed by more than one worker (median 107 duplicate executions under `loss10`, 8 under `delay150`). RJDAP guarantees **exactly-once result accounting** at the Command Hub (0 tasks counted more than once across all 20 runs), which is safe for deterministic, stateless compute tasks, but non-idempotent side-effecting workloads would require distributed transaction coordination.
+2. **Stop-and-Wait Concurrency per Worker:** Each worker processes one `TASK_DISPATCH` at a time and waits for `ACK_RESULT` before receiving the next task. Under 150 ms server-outbound delay (`delay150`), each task requires at least one 150 ms outbound `TASK_DISPATCH` plus 150 ms outbound `ACK_RESULT`, inflating median completion time from `0.186 s` (baseline) to `41.358 s` (and mean worker idle time to `41.35 s`). Introducing a per-worker pipelining window (e.g., 4–8 in-flight tasks per worker) or piggybacking the next `TASK_DISPATCH` onto `ACK_RESULT` would cut round-trip stalls substantially.
+3. **Adaptive Timeout & Wire-Level Compute Reporting:** `AdaptiveTimeout` (`src/rto.py`) is integrated into `TaskManager` and `src/server.py` via the opt-in `--adaptive-rto` flag (static `--timeout-ms 200` remains the default for reproducible benchmark runs). However, because v1 `TASK_RESULT` carries only the 8-byte signed result (`!q`), the server currently observes total dispatch-to-result turnaround (`compute_ms = 0.0`). Extending `TASK_RESULT` in v2 to include a 32-bit worker-measured compute duration (`!qI`) would let the server separate network RTT from compute time on live traffic.
+4. **Fragmentation Lifecycle & Server Dispatch:** `TASK_FRAGMENT` framing (`src/protocol.py`) and worker-side reassembly (`src/worker.py`) are implemented and unit-tested, while default range-hash tasks fit inside a single 24-byte `TASK_DISPATCH`. Adding an explicit server-side fragmented-task dispatch mode and a per-attempt fragment reassembly expiry timer (to bound worker memory if a fragment is permanently lost) is left for v2.
+5. **Security & Single Point of Failure:** CRC32 detects accidental bit errors only and provides no confidentiality, authentication, or replay protection against malicious peers. Production deployments should wrap RJDAP in DTLS or add HMAC-SHA256 authentication. Finally, the central Command Hub is a single point of failure; replicating task state via Raft or a standby hub would eliminate this bottleneck.
 
 ## 9. References
-- J. Postel, *User Datagram Protocol*, RFC 768, IETF, 1980.
-- V. Paxson, M. Allman, J. Chu, M. Sargent, *Computing TCP's Retransmission Timer*, RFC 6298, IETF, 2011.
-- Linux Traffic Control `tc-netem(8)` manual page (`iproute2`).
-- Python 3 Standard Library Documentation (`socket`, `struct`, `zlib`, `threading`).
+- J. Postel, *User Datagram Protocol*, RFC 768, IETF, August 1980.
+- V. Paxson, M. Allman, J. Chu, M. Sargent, *Computing TCP's Retransmission Timer*, RFC 6298, IETF, June 2011.
+- Linux Traffic Control `tc-netem(8)` manual page (`iproute2`), https://man7.org/linux/man-pages/man8/tc-netem.8.html.
+- Python 3 Standard Library Documentation (`socket`, `struct`, `zlib`, `threading`), https://docs.python.org/3/library/.
+- Wireshark / `tcpdump` Packet Capture Documentation, https://www.tcpdump.org/.

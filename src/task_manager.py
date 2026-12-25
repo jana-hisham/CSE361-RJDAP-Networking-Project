@@ -5,6 +5,11 @@ from enum import Enum
 import threading
 import time
 
+try:
+    from rto import AdaptiveTimeout
+except ImportError:
+    from src.rto import AdaptiveTimeout
+
 
 class Status(str, Enum):
     PENDING = 'PENDING'
@@ -22,11 +27,12 @@ class Task:
     previous_worker_id: int | None = None
     attempt: int = 0
     deadline: float = 0.0
+    dispatched_at: float = 0.0
     result: int | None = None
 
 
 class TaskManager:
-    def __init__(self, count=1000, timeout_ms=200, chunk_size=100):
+    def __init__(self, count=1000, timeout_ms=200, chunk_size=100, adaptive_rto=False):
         if count < 1 or timeout_ms <= 0 or chunk_size < 1:
             raise ValueError('count, timeout_ms, chunk_size must be positive')
         self.lock = threading.RLock()
@@ -34,6 +40,7 @@ class TaskManager:
                       for i in range(1, count + 1)}
         self.pending = deque(self.tasks)
         self.timeout_s = timeout_ms / 1000
+        self.rto = AdaptiveTimeout(initial_ms=timeout_ms) if adaptive_rto else None
         self.reassigned_task_count = 0
         self.duplicate_results_dropped = 0
         self.started_at = time.monotonic()
@@ -55,16 +62,22 @@ class TaskManager:
                 ):
                     self.reassigned_task_count += 1
 
+                now = time.monotonic()
                 task.status = Status.RUNNING
                 task.worker_id = worker_id
                 task.attempt += 1
-                task.deadline = time.monotonic() + self.timeout_s
+                task.dispatched_at = now
+                timeout_s = (
+                    self.rto.timeout_ms(task.attempt) / 1000.0
+                    if self.rto is not None else self.timeout_s
+                )
+                task.deadline = now + timeout_s
 
                 return self._snapshot(task)
 
             return None
 
-    def complete(self, task_id, worker_id, attempt, result):
+    def complete(self, task_id, worker_id, attempt, result, compute_ms=0.0):
         """Return accepted, duplicate, stale, or unknown.
 
         The server should ACK accepted AND duplicate results to stop retries.
@@ -79,6 +92,10 @@ class TaskManager:
             if (task.status != Status.RUNNING or task.worker_id != worker_id
                     or task.attempt != attempt):
                 return 'stale'
+            if self.rto is not None and attempt == 1 and task.dispatched_at > 0:
+                elapsed_ms = max(0.0, (time.monotonic() - task.dispatched_at) * 1000.0)
+                c_ms = min(max(0.0, compute_ms), elapsed_ms)
+                self.rto.observe(attempt=attempt, elapsed_ms=elapsed_ms, compute_ms=c_ms)
             task.result = result
             task.status = Status.COMPLETED
             task.deadline = 0.0

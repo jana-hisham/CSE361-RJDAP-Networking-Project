@@ -15,20 +15,49 @@ The system supports reliable result accounting despite
 packet loss, worker crashes, delayed acknowledgments,
 and duplicate result transmissions.
 
-## Requirements
+## Requirements & Tested Environment (Appendix B)
 
-- Python 3.10 or later.
-- Windows or Linux.
-- Four workers for baseline experiments.
-- 1,000 tasks by default.
-- Linux netem for network impairment experiments.
-- tcpdump or Wireshark for packet capture.
+- **Operating Systems:**
+  - **Linux (recommended grading testbed):** Ubuntu / Debian / WSL2 / Docker with `iproute2` (`tc` + `netem`) and `tcpdump`. All `.sh` scripts use Unix `LF` line endings.
+  - **Windows:** Windows 10/11 (development & unit/integration tests via `tests/netsim.py`; manual impairments via Clumsy + Wireshark).
+- **Python Version:** Python 3.10+ (verified on Python **3.12** on Linux and Python **3.13.14** on Windows).
+- **Protocol Runtime Dependencies:** Python standard library only (`socket`, `struct`, `zlib`, `threading`, `csv`, `argparse`) — no external networking libraries.
+- **Analysis & Plotting Libraries** (`requirements.txt`):
+  - `pandas` (tested with `3.1.2`)
+  - `matplotlib` (tested with `3.11.2`)
+- **Topology & Workload:** 1 UDP Command Hub + 4 concurrent workers, 1,000 tasks by default (`--timeout-ms 200`, optional `--adaptive-rto`).
 
 Install dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 ```
+
+### Exact Reproducible Commands (Linux)
+
+```bash
+# 1. Run full unit + integration test suite (86 tests)
+python3 -m unittest discover -s tests -p "test_*.py" -v
+
+# 2. Run a single Appendix B experiment (timestamp + seed output dir, optional netem + pcap)
+bash ./run_experiment.sh baseline 43 9000
+sudo bash ./run_experiment.sh loss10 43 9000
+sudo bash ./run_experiment.sh delay150 43 9000
+
+# 3. Run the complete 4-scenario x 5-run benchmark suite (20 runs + pcaps + CSVs + plots)
+sudo bash scripts/run_experiments.sh 5 9000 42
+
+# 4. Re-aggregate CSVs and regenerate all plots from saved results/
+python3 scripts/aggregate.py --results results --expected 1000
+python3 scripts/plot.py --results results
+
+# 5. Manually apply / clear netem rules on loopback (lo)
+sudo bash scripts/netem_apply.sh loss10 lo 9000
+sudo bash scripts/netem_apply.sh delay150 lo 9000
+sudo bash scripts/netem_clear.sh lo
+```
+
+Each run automatically records `environment.txt` (UTC timestamp, OS, Python version, library versions, seed, scenario, port) alongside `server_events.csv`, `worker_*_events.csv`, `metrics.txt`, and `capture.pcap` (when `tcpdump` is installed).
 
 ---
 
@@ -795,8 +824,14 @@ The repository includes tests for:
 
 ```text
 CSE361-RJDAP-Networking-Project/
+├── run_experiment.sh
+├── MINI-RFC.md
+├── requirements.txt
+├── README.md
+├── README.txt
 ├── src/
 │   ├── protocol.py
+│   ├── rto.py
 │   ├── server.py
 │   ├── worker.py
 │   ├── task_manager.py
@@ -804,55 +839,54 @@ CSE361-RJDAP-Networking-Project/
 │   └── analyze.py
 ├── scripts/
 │   ├── run_baseline.py
+│   ├── run_scenario.py
 │   ├── run_experiments.sh
 │   ├── netem_apply.sh
 │   ├── netem_clear.sh
+│   ├── aggregate.py
 │   └── plot.py
 ├── tests/
 │   ├── netsim.py
 │   ├── test_protocol.py
+│   ├── test_rto.py
 │   ├── test_server.py
 │   ├── test_worker.py
 │   ├── test_task_manager.py
 │   ├── test_analyze.py
 │   └── test_scenarios.py
-├── requirements.txt
-└── README.md
+└── results/
+    ├── baseline/ crash/ loss10/ delay150/
+    ├── runs.csv
+    ├── stats.csv
+    └── plots/
 ```
 
 ## Current Limitations
 
-- UDP does not provide built-in reliable delivery; task execution may occur more than once under loss/timeout, though result accounting is strictly **exactly-once** (at most once stored).
-- `src/rto.py` (`AdaptiveTimeout`) is implemented and unit-tested, but `src/server.py` currently uses the static `--timeout-ms 200` dispatch timeout.
-- `TASK_FRAGMENT` framing (`src/protocol.py`) and worker reassembly (`src/worker.py`) are implemented; default range-hash tasks fit inside a single 24-byte `TASK_DISPATCH`, so server-side fragmented dispatch is not yet exercised by default.
-- CRC32 provides accidental corruption detection only (no encryption or authentication).
-- The central Command Hub is a single point of failure.
+- UDP does not provide built-in reliable delivery; task execution may occur more than once under loss/timeout (at-least-once execution), though server result accounting is strictly **exactly-once** (at most once stored).
+- `src/rto.py` (`AdaptiveTimeout`) is wired into `TaskManager` and `src/server.py` via `--adaptive-rto` (opt-in; static `--timeout-ms 200` remains the default for reproducible benchmark runs). Wire-level worker compute-time reporting in `TASK_RESULT` is deferred to v2 to preserve the 24-byte `TASK_RESULT` format.
+- `TASK_FRAGMENT` framing (`src/protocol.py`) and worker reassembly (`src/worker.py`) are implemented and tested; default range-hash tasks fit inside a single 24-byte `TASK_DISPATCH`.
+- Each worker processes one task at a time (stop-and-wait per worker), which caps throughput under high one-way latency (`delay150`).
+- CRC32 provides accidental corruption detection only (no encryption or authentication), and the central Command Hub is a single point of failure.
 
 ## Project Phases
 
 ### Phase 1: Working Prototype
 
-- Project proposal.
-- Mini-RFC draft.
-- Binary protocol implementation.
-- UDP server and worker communication.
-- Task generation and execution.
-- Automated baseline experiment.
-- Logging and performance measurements.
-- Demonstration video.
+- Project proposal and Mini-RFC draft (Sections 1–3).
+- Binary protocol implementation (`src/protocol.py`).
+- UDP server and worker communication (`src/server.py`, `src/worker.py`).
+- Automated baseline experiment, logging, and Phase 1 demo video.
 
 ### Phase 2: Feature Completion and Testing
 
-- Timeout-based task recovery.
-- Worker crash recovery.
-- Heartbeat-based failure detection.
-- Duplicate result suppression.
-- Stale result handling.
-- Result retransmission.
-- Corrected reassignment counting.
-- Expanded Task Manager unit testing.
-- UDP integration reliability testing.
-- Network impairment experiments.
-- Performance evaluation and packet capture.
-- Updated Mini-RFC documentation.
+- Timeout-based task recovery, worker crash recovery, and heartbeat-based failure detection.
+- Duplicate result suppression, stale result handling, and exponential-backoff result retransmission.
+- Full-scale Linux `tc/netem` impairment experiments (4 scenarios × 5 runs = 20/20 passing), PCAP captures, and updated Mini-RFC (Sections 1–7).
+
+### Phase 3: Final Report and Presentation
+
+- Finalized Mini-RFC (Sections 1–9) including Limitations & Future Work and References.
+- Opt-in `--adaptive-rto` server integration, Appendix B single-test `./run_experiment.sh`, automatic `environment.txt` metadata logging, and Linux portability hardening.
+- Complete Technical Report (methodology, min/median/max analysis, plots, variance interpretation, and limitations), presentation slides, and final demo video.
 

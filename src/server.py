@@ -22,12 +22,13 @@ LINGER_S = 1.0
 class Server:
     def __init__(self, host="0.0.0.0", port=9000, tasks=1000, timeout_ms=200,
                  log_dir="results", heartbeat_timeout=HEARTBEAT_TIMEOUT_S,
-                 min_workers=1, linger_s=LINGER_S):
+                 min_workers=1, linger_s=LINGER_S, adaptive_rto=False):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.bind((host, port))
         self.port = self.sock.getsockname()[1]
         self.log = EventLog(f"{log_dir}/server_events.csv")
-        self.manager = TaskManager(count=tasks, timeout_ms=timeout_ms)
+        self.manager = TaskManager(count=tasks, timeout_ms=timeout_ms,
+                                   adaptive_rto=adaptive_rto)
         self.heartbeat_timeout = heartbeat_timeout
         self.min_workers = min_workers   
         self.linger_s = linger_s
@@ -208,6 +209,8 @@ if __name__ == "__main__":
     ap.add_argument("--log-dir", required=True)
     ap.add_argument("--heartbeat-timeout", type=float, default=HEARTBEAT_TIMEOUT_S)
     ap.add_argument("--min-workers", type=int, default=1)
+    ap.add_argument("--adaptive-rto", action="store_true",
+                    help="enable RFC 6298 AdaptiveTimeout dispatch estimator")
     a = ap.parse_args()
     Server(a.host, a.port, a.tasks, a.timeout_ms, a.log_dir,
-           a.heartbeat_timeout, a.min_workers).serve()
+           a.heartbeat_timeout, a.min_workers, adaptive_rto=a.adaptive_rto).serve()
