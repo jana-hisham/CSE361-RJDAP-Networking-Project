@@ -301,6 +301,116 @@ class IntegrationWithRealWorkers(ServerTestCase):
         self.assertEqual(len(self.events("REASSIGN")), 0)
         self.assertEqual(len({r["worker_id"] for r in self.events("DISPATCH")}), 4)
 
+class PersistentRecoveryTests(unittest.TestCase):
 
+    def test_running_task_is_recovered_after_server_restart(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = os.path.join(temp_dir, "tasks.db")
+
+            # Start the first server using a persistent database.
+            first_server = Server(
+                host="127.0.0.1",
+                port=0,
+                tasks=2,
+                timeout_ms=5000,
+                log_dir=temp_dir,
+                db_path=db_path,
+            )
+
+            first_thread = threading.Thread(
+                target=first_server.serve,
+                daemon=True,
+            )
+            first_thread.start()
+
+            first_client = Client(first_server.port)
+
+            try:
+                first_client.join()
+
+                first_task = first_client.recv_kind(M.TASK_DISPATCH)
+                self.assertIsNotNone(first_task)
+
+                self.assertEqual(first_task.task_id, 1)
+                self.assertEqual(first_task.attempt, 1)
+
+            finally:
+                # Stop the first server while task 1 is still RUNNING.
+                first_server.stop()
+                first_thread.join(timeout=5)
+                first_client.close()
+
+            self.assertFalse(first_thread.is_alive())
+
+            # Start a new server using the same database.
+            second_server = Server(
+                host="127.0.0.1",
+                port=0,
+                tasks=2,
+                timeout_ms=5000,
+                log_dir=temp_dir,
+                db_path=db_path,
+            )
+
+            second_thread = threading.Thread(
+                target=second_server.serve,
+                daemon=True,
+            )
+            second_thread.start()
+
+            second_client = Client(second_server.port)
+
+            try:
+                second_client.join()
+
+                recovered_task = second_client.recv_kind(M.TASK_DISPATCH)
+
+                self.assertIsNotNone(recovered_task)
+
+                # The task is reassigned with a newer attempt number.
+                self.assertEqual(recovered_task.task_id, 1)
+                self.assertEqual(recovered_task.attempt, 2)
+
+                second_client.send(
+                    M.TASK_RESULT,
+                    recovered_task.task_id,
+                    recovered_task.attempt,
+                    (42,),
+                )
+
+                ack = second_client.recv_kind(M.ACK_RESULT)
+                self.assertIsNotNone(ack)
+
+                # The next task should still be available.
+                next_task = second_client.recv_kind(M.TASK_DISPATCH)
+                self.assertIsNotNone(next_task)
+                self.assertEqual(next_task.task_id, 2)
+
+            finally:
+                second_server.stop()
+                second_thread.join(timeout=5)
+                second_client.close()
+
+            self.assertFalse(second_thread.is_alive())
+
+            # Verify that the completed result survived server shutdown.
+            from src.task_store import TaskStore
+
+            store = TaskStore(db_path)
+
+            try:
+                rows = store.load_tasks()
+
+                task_1 = next(
+                    row for row in rows
+                    if row["task_id"] == 1
+                )
+
+                self.assertEqual(task_1["status"], "COMPLETED")
+                self.assertEqual(task_1["result"], 42)
+                self.assertEqual(task_1["attempt"], 2)
+
+            finally:
+                store.close()
 if __name__ == "__main__":
     unittest.main()

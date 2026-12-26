@@ -95,6 +95,7 @@ joined = False
 last_join = time.monotonic()
 
 heartbeat_interval = 0.4
+
 retry_interval = 0.5
 max_retry_interval = 4.0
 max_result_retries = 8
@@ -107,17 +108,17 @@ completed_calculations = {}
 # Heartbeat thread (prepared, not started yet)
 stop_heartbeat = threading.Event()
 heartbeat_thread = threading.Thread(target=heartbeat_loop)
-
+join_retry_interval = 1.0
 
 try:
     while True:
         now = time.monotonic()
 
-        # Retry registration
-        if not joined and now - last_join >= retry_interval:
+        # Retry registration periodically, even after joining.
+        # This allows the worker to register again if the server restarts.
+        if now - last_join >= join_retry_interval:
             send_packet(worker_socket, server_address, join_packet)
             last_join = now
-
         # Retry results with exponential backoff
         for key, entry in list(pending_results.items()):
             packet = entry["packet"]
@@ -225,14 +226,40 @@ try:
         # Server accepts registration
         if packet.kind == MessageType.JOIN_ACCEPT:
             if not joined:
-                worker_id = packet.worker_id  # JOIN carries no id: adopt the one the server assigns
+                worker_id = packet.worker_id
                 joined = True
+
                 print("Joined server successfully!")
                 log.log("WORKER_JOINED", worker_id=worker_id)
 
-                # Start heartbeat thread once
+                # Start heartbeat thread once.
                 heartbeat_thread.start()
 
+            else:
+                old_worker_id = worker_id
+                new_worker_id = packet.worker_id
+
+                # Update only if the server assigned a different ID.
+                if old_worker_id != new_worker_id:
+                    worker_id = new_worker_id
+
+                    print(
+                        f"Worker ID updated: "
+                        f"{old_worker_id} -> {worker_id}"
+                    )
+                    log.log("WORKER_ID_UPDATED", worker_id=worker_id)
+
+                    # Update pending results to use the new worker ID.
+                    for key, entry in pending_results.items():
+                        old_packet = entry["packet"]
+
+                        entry["packet"] = Packet(
+                            kind=MessageType.TASK_RESULT,
+                            task_id=old_packet.task_id,
+                            worker_id=worker_id,
+                            attempt=old_packet.attempt,
+                            values=old_packet.values
+                        )
         # Receive and execute task
         elif packet.kind == MessageType.TASK_DISPATCH and joined:
             if packet.worker_id != worker_id:

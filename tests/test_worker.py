@@ -151,5 +151,45 @@ class WorkerTests(unittest.TestCase):
         self.assertTrue({"WORKER_START", "WORKER_JOINED", "EXEC", "RESULT_ACKED", "PKT_TX", "PKT_RX"} <= events)
 
 
+    def test_worker_updates_id_after_server_restart(self):
+        # Join the original server session.
+        self.join(assigned=3)
+
+        # Send a task and leave its result unacknowledged.
+        self.srv.send(Packet(M.TASK_DISPATCH, 5, 3, 1, (10, 20)))
+        old_result = self.srv.recv(M.TASK_RESULT)
+
+        self.assertIsNotNone(old_result)
+        self.assertEqual(old_result.worker_id, 3)
+
+        # Simulate server restart: worker registers again.
+        self.assertIsNotNone(
+            self.srv.recv(M.WORKER_JOIN, timeout=3.0)
+        )
+
+        # The restarted server assigns a new worker ID.
+        self.srv.send(Packet(M.JOIN_ACCEPT, worker_id=7))
+
+        # Wait for a pending result carrying the new worker ID.
+        deadline = time.monotonic() + 3.0
+        updated_result = None
+
+        while time.monotonic() < deadline:
+            packet = self.srv.recv(timeout=0.3)
+
+            if (
+                packet is not None
+                and packet.kind == M.TASK_RESULT
+                and packet.worker_id == 7
+            ):
+                updated_result = packet
+                break
+
+        self.assertIsNotNone(
+            updated_result,
+            "Worker did not update the pending result to the new worker ID"
+        )
+        self.assertEqual(updated_result.task_id, 5)
+        self.assertEqual(updated_result.attempt, 1)
 if __name__ == "__main__":
     unittest.main()

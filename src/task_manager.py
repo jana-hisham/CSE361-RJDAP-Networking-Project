@@ -1,3 +1,4 @@
+
 """RJDAP server-side task queue. No networking dependencies."""
 from collections import deque
 from dataclasses import dataclass
@@ -32,10 +33,11 @@ class Task:
 
 
 class TaskManager:
-    def __init__(self, count=1000, timeout_ms=200, chunk_size=100, adaptive_rto=False):
+    def __init__(self, count=1000, timeout_ms=200, chunk_size=100, adaptive_rto=False,store=None,):
         if count < 1 or timeout_ms <= 0 or chunk_size < 1:
             raise ValueError('count, timeout_ms, chunk_size must be positive')
         self.lock = threading.RLock()
+        self.store = store
         self.tasks = {i: Task(i, i * chunk_size, (i + 1) * chunk_size)
                       for i in range(1, count + 1)}
         self.pending = deque(self.tasks)
@@ -45,6 +47,56 @@ class TaskManager:
         self.duplicate_results_dropped = 0
         self.started_at = time.monotonic()
         self.finished_at = None
+
+        if self.store is not None:
+            # NEW: Insert initial tasks only if they do not already exist.
+            # This preserves previously saved task states during a restart.
+            self.store.initialize_tasks(self.tasks.values())
+
+            # NEW: Load the actual saved tasks from SQLite.
+            self.tasks = {}
+
+            for row in self.store.load_tasks():
+                task = Task(
+                    task_id=row["task_id"],
+                    start=row["start"],
+                    end=row["end"],
+                    status=Status(row["status"]),
+                    worker_id=row["worker_id"],
+                    previous_worker_id=row["previous_worker_id"],
+                    attempt=row["attempt"],
+                    result=row["result"],
+                )
+
+                # NEW: A RUNNING task belongs to the old server process.
+                # Requeue it because its previous worker may no longer exist.
+                if task.status == Status.RUNNING:
+                    task.previous_worker_id = task.worker_id
+                    task.worker_id = None
+                    task.status = Status.PENDING
+
+                    # NEW: Monotonic timestamps are invalid after process restart.
+                    task.deadline = 0.0
+                    task.dispatched_at = 0.0
+
+                    # Save the recovered state before it can be dispatched.
+                    self.store.save_task(task)
+
+                # Keep the restored task, including its previous attempt/result.
+                self.tasks[task.task_id] = task
+
+            # NEW: Only PENDING tasks should be placed in the dispatch queue.
+            # COMPLETED tasks must not be executed again.
+            self.pending = deque(
+                task_id for task_id, task in self.tasks.items()
+                if task.status == Status.PENDING
+            )
+
+            # NEW: Handle a database where all tasks were already completed.
+            if self.tasks and all(
+                task.status == Status.COMPLETED for task in self.tasks.values()
+            ):
+                self.finished_at = time.monotonic()
 
     def assign(self, worker_id):
         """Return a task snapshot dict, or None."""
@@ -65,14 +117,19 @@ class TaskManager:
                 now = time.monotonic()
                 task.status = Status.RUNNING
                 task.worker_id = worker_id
+
+                # Every actual assignment increments the attempt number.
+                # A recovered task keeps its old attempt until this point.
                 task.attempt += 1
+
                 task.dispatched_at = now
                 timeout_s = (
                     self.rto.timeout_ms(task.attempt) / 1000.0
                     if self.rto is not None else self.timeout_s
                 )
                 task.deadline = now + timeout_s
-
+                if self.store is not None:
+                    self.store.save_task(task)
                 return self._snapshot(task)
 
             return None
@@ -99,11 +156,15 @@ class TaskManager:
             task.result = result
             task.status = Status.COMPLETED
             task.deadline = 0.0
+            if self.store is not None:
+                self.store.save_task(task)
+
             if self.finished_at is None and all(
                 t.status == Status.COMPLETED for t in self.tasks.values()
             ):
                 self.finished_at = time.monotonic()
             return 'accepted'
+
     def requeue_expired(self, now=None):
         """Requeue timed-out tasks."""
         with self.lock:
@@ -120,6 +181,8 @@ class TaskManager:
 
                     self.pending.append(task.task_id)
                     expired.append(task.task_id)
+                    if self.store is not None:
+                        self.store.save_task(task)
 
             return expired
 
@@ -138,6 +201,8 @@ class TaskManager:
 
                     self.pending.append(task.task_id)
                     ids.append(task.task_id)
+                    if self.store is not None:
+                        self.store.save_task(task)
 
             return ids
 
